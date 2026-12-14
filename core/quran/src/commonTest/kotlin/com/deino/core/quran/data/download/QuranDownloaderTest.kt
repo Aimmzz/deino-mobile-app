@@ -145,6 +145,13 @@ private class FakeQuranDao : QuranDao {
     override fun observeAyahs(surahNumber: Int): Flow<List<AyahEntity>> =
         changes.map { ayahs.values.filter { it.surahNumber == surahNumber } }
 
+    override fun observeSurah(number: Int): Flow<SurahEntity?> = changes.map { surahs[number] }
+    override fun observePageAyahs(page: Int): Flow<List<AyahEntity>> =
+        changes.map { ayahs.values.filter { it.page == page } }
+
+    override suspend fun getAyah(surahNumber: Int, ayahNumber: Int): AyahEntity? = ayahs[surahNumber to ayahNumber]
+    override suspend fun getFirstAyahOfPage(page: Int): AyahEntity? = ayahs.values.firstOrNull { it.page == page }
+
     override fun observeStorageSummary(): Flow<QuranStorageSummary> = changes.map {
         QuranStorageSummary(surahs.size, surahs.values.count { it.isDownloaded }, ayahs.size, 0)
     }

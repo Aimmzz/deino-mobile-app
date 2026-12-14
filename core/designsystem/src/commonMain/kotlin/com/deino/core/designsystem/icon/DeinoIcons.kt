@@ -49,6 +49,88 @@ object DeinoIcons {
         )
     }
 
+    val ArrowLeft: ImageVector by lazy { strokeIcon("ArrowLeft", "M19 12L5 12M5 12L11 6M5 12L11 18") }
+
+    val ArrowRight: ImageVector by lazy { strokeIcon("ArrowRight", "M5 12L19 12M19 12L13 6M19 12L13 18") }
+
+    val List: ImageVector by lazy {
+        strokeIcon("List", "M9.5 6L20.5 6M9.5 12L20.5 12M9.5 18L20.5 18M5 6L5.1 6M5 12L5.1 12M5 18L5.1 18")
+    }
+
+    val Bookmark: ImageVector by lazy { strokeIcon("Bookmark", BOOKMARK) }
+
+    val BookmarkFilled: ImageVector by lazy { filledIcon("BookmarkFilled", BOOKMARK) }
+
+    val Play: ImageVector by lazy {
+        filledIcon(
+            "Play",
+            "M8 5L8 18C8 18.8 8.9 19.3 9.6 18.8L19 12.3C19.6 11.9 19.6 11.1 19 10.7L9.6 4.2C8.9 3.7 8 4.2 8 5Z",
+        )
+    }
+
+    val Pause: ImageVector by lazy {
+        filledIcon(
+            "Pause",
+            "M7.5 5L9.5 5C10.05 5 10.5 5.45 10.5 6L10.5 18C10.5 18.55 10.05 19 9.5 19L7.5 19C6.95 19 6.5 18.55 6.5 18L6.5 6C6.5 5.45 6.95 5 7.5 5Z",
+            "M14.5 5L16.5 5C17.05 5 17.5 5.45 17.5 6L17.5 18C17.5 18.55 17.05 19 16.5 19L14.5 19C13.95 19 13.5 18.55 13.5 18L13.5 6C13.5 5.45 13.95 5 14.5 5Z",
+            outlined = false,
+        )
+    }
+
+    val Copy: ImageVector by lazy {
+        strokeIcon(
+            "Copy",
+            "M10.5 8L17.5 8C18.88 8 20 9.12 20 10.5L20 17.5C20 18.88 18.88 20 17.5 20L10.5 20C9.12 20 8 18.88 8 17.5L8 10.5C8 9.12 9.12 8 10.5 8Z",
+            "M16 8L16 6C16 4.9 15.1 4 14 4L6 4C4.9 4 4 4.9 4 6L4 14C4 15.1 4.9 16 6 16L8 16",
+        )
+    }
+
+    val Share: ImageVector by lazy {
+        strokeIcon(
+            "Share",
+            "M21 5.5C21 6.88 19.88 8 18.5 8C17.12 8 16 6.88 16 5.5C16 4.12 17.12 3 18.5 3C19.88 3 21 4.12 21 5.5Z",
+            "M9 12.5C9 13.88 7.88 15 6.5 15C5.12 15 4 13.88 4 12.5C4 11.12 5.12 10 6.5 10C7.88 10 9 11.12 9 12.5Z",
+            "M21 18.5C21 19.88 19.88 21 18.5 21C17.12 21 16 19.88 16 18.5C16 17.12 17.12 16 18.5 16C19.88 16 21 17.12 21 18.5Z",
+            "M8 11.1L15.6 7M8 13.5L15.6 17.6",
+        )
+    }
+
+    val Close: ImageVector by lazy { strokeIcon("Close", "M6 6L18 18M18 6L6 18") }
+
+    val Plus: ImageVector by lazy { strokeIcon("Plus", "M12 5L12 19", "M5 12L19 12") }
+
+    val Search: ImageVector by lazy {
+        strokeIcon(
+            "Search",
+            "M18 11.5C18 15.09 15.09 18 11.5 18C7.91 18 5 15.09 5 11.5C5 7.91 7.91 5 11.5 5C15.09 5 18 7.91 18 11.5Z",
+            "M16 16L20 20",
+        )
+    }
+
+    val Trash: ImageVector by lazy { strokeIcon("Trash", "M4 7L20 7", "M9 7L9 4L15 4L15 7", "M6 7L7 20L17 20L18 7") }
+
+    private const val BOOKMARK = "M6 4.5C6 3.7 6.7 3 7.5 3L16.5 3C17.3 3 18 3.7 18 4.5L18 21L12 17L6 21L6 4.5Z"
+
+    private fun filledIcon(name: String, vararg paths: String, outlined: Boolean = true): ImageVector =
+        ImageVector.Builder(
+            name = "Deino.$name",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            paths.forEach { d ->
+                addPath(
+                    pathData = addPathNodes(d),
+                    fill = SolidColor(Color.Black),
+                    stroke = if (outlined) SolidColor(Color.Black) else null,
+                    strokeLineWidth = 2.2f,
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineJoin = StrokeJoin.Round,
+                )
+            }
+        }.build()
+
     private fun strokeIcon(name: String, vararg paths: String): ImageVector =
         ImageVector.Builder(
             name = "Deino.$name",

@@ -8,6 +8,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object HomeDestination
 
-fun NavGraphBuilder.homeScreen(onOpenQuranDownload: () -> Unit) {
-    composable<HomeDestination> { HomeRoute(onOpenQuranDownload = onOpenQuranDownload) }
+fun NavGraphBuilder.homeScreen(
+    onOpenQuranDownload: () -> Unit,
+    onOpenQuran: () -> Unit,
+    onContinueReading: (surah: Int, ayah: Int) -> Unit,
+) {
+    composable<HomeDestination> {
+        HomeRoute(
+            onOpenQuranDownload = onOpenQuranDownload,
+            onOpenQuran = onOpenQuran,
+            onContinueReading = onContinueReading,
+        )
+    }
 }

@@ -1,24 +1,34 @@
 package com.deino.core.database
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.deino.core.database.dao.BookmarkDao
 import com.deino.core.database.dao.QuranDao
 import com.deino.core.database.entity.AyahEntity
+import com.deino.core.database.entity.BookmarkEntity
+import com.deino.core.database.entity.BookmarkLabelEntity
 import com.deino.core.database.entity.SurahEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
 @Database(
-    entities = [SurahEntity::class, AyahEntity::class],
-    version = 1,
+    entities = [SurahEntity::class, AyahEntity::class, BookmarkLabelEntity::class, BookmarkEntity::class],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        // v2: tabel bookmark dan label bookmark.
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 @ConstructedBy(DeinoDatabaseConstructor::class)
 abstract class DeinoDatabase : RoomDatabase() {
     abstract fun quranDao(): QuranDao
+
+    abstract fun bookmarkDao(): BookmarkDao
 
     companion object {
         const val NAME = "deino.db"

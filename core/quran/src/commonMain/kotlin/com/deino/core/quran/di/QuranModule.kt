@@ -3,6 +3,10 @@ package com.deino.core.quran.di
 import com.deino.core.quran.data.download.QuranDownloader
 import com.deino.core.quran.data.remote.QuranApi
 import com.deino.core.quran.domain.QuranDownloadRepository
+import com.deino.core.quran.domain.reading.BookmarkRepository
+import com.deino.core.quran.domain.reading.LastReadRepository
+import com.deino.core.quran.domain.reading.QuranReadingRepository
+import com.deino.core.quran.domain.reading.TafsirRepository
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -14,4 +18,8 @@ val quranModule = module {
     single { QuranApi(get()) }
     single { QuranDownloader(api = get(), dao = get()) }
     single { QuranDownloadRepository(dao = get(), downloader = get(), connectivity = get(), scheduler = get()) }
+    single { QuranReadingRepository(dao = get()) }
+    single { BookmarkRepository(dao = get()) }
+    single { TafsirRepository(api = get()) }
+    single { LastReadRepository(settings = get(), dao = get()) }
 }

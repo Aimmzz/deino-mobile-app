@@ -50,3 +50,23 @@ internal data class AyahMetaDto(
     val juz: Int,
     val page: Int,
 )
+
+@Serializable
+internal data class AyahTafsirDto(
+    @SerialName("surah_number") val surahNumber: Int,
+    @SerialName("ayah_number") val ayahNumber: Int,
+    val tafsir: TafsirDto,
+)
+
+@Serializable
+internal data class TafsirDto(
+    val kemenag: KemenagTafsirDto? = null,
+    val quraish: String? = null,
+    val jalalayn: String? = null,
+)
+
+@Serializable
+internal data class KemenagTafsirDto(
+    val short: String? = null,
+    val long: String? = null,
+)

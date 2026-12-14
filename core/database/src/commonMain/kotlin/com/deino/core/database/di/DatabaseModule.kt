@@ -10,4 +10,5 @@ internal expect val platformDatabaseModule: Module
 val databaseModule = module {
     includes(platformDatabaseModule)
     single { get<DeinoDatabase>().quranDao() }
+    single { get<DeinoDatabase>().bookmarkDao() }
 }

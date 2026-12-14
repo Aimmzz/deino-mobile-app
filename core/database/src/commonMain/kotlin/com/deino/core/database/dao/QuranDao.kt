@@ -25,6 +25,19 @@ interface QuranDao {
     @Query("SELECT * FROM ayah WHERE surahNumber = :surahNumber ORDER BY ayahNumber")
     fun observeAyahs(surahNumber: Int): Flow<List<AyahEntity>>
 
+    @Query("SELECT * FROM surah WHERE number = :number")
+    fun observeSurah(number: Int): Flow<SurahEntity?>
+
+    @Query("SELECT * FROM ayah WHERE page = :page ORDER BY surahNumber, ayahNumber")
+    fun observePageAyahs(page: Int): Flow<List<AyahEntity>>
+
+    @Query("SELECT * FROM ayah WHERE surahNumber = :surahNumber AND ayahNumber = :ayahNumber")
+    suspend fun getAyah(surahNumber: Int, ayahNumber: Int): AyahEntity?
+
+    /** Ayat pertama di sebuah halaman mushaf, dipakai saat berpindah dari mode halaman ke mode per ayat. */
+    @Query("SELECT * FROM ayah WHERE page = :page ORDER BY surahNumber, ayahNumber LIMIT 1")
+    suspend fun getFirstAyahOfPage(page: Int): AyahEntity?
+
     @Query(
         """
         SELECT

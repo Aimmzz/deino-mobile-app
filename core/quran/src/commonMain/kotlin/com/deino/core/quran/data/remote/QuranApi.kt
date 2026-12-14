@@ -35,6 +35,10 @@ internal class QuranApi(private val client: HttpClient) {
             }
         }
 
+    /** Satu ayat lengkap dengan tafsir. Dipanggil saat sheet tafsir dibuka; hasilnya tidak disimpan. */
+    suspend fun getAyahTafsir(surah: Int, ayah: Int): AppResult<AyahTafsirDto> =
+        safeApiCall<ApiResponse<AyahTafsirDto>> { client.get("quran/$surah/$ayah") }.unwrap()
+
     data class Page(val detail: SurahDetailDto, val totalAyahs: Int)
 
     companion object {

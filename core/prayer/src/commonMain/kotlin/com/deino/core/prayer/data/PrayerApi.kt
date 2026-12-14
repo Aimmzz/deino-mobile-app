@@ -48,9 +48,9 @@ internal data class DayScheduleDto(
     val isya: String,
 )
 
-// Pencarian tanpa hasil dijawab status false; itu bukan galat, cukup daftar kosong.
+// Pencarian tanpa hasil dijawab HTTP 404 dengan status false; itu bukan galat, cukup daftar kosong.
 private fun AppResult<PrayerResponse<List<LocationDto>>>.orEmptyList(): AppResult<List<LocationDto>> = when (this) {
-    is AppResult.Failure -> this
+    is AppResult.Failure -> if (error == AppError.Server(NOT_FOUND)) AppResult.Success(emptyList()) else this
     is AppResult.Success -> AppResult.Success(data.data.orEmpty())
 }
 
@@ -59,3 +59,5 @@ private fun AppResult<PrayerResponse<MonthScheduleDto>>.unwrap(): AppResult<Mont
     is AppResult.Success -> data.data?.takeIf { data.status }?.let { AppResult.Success(it) }
         ?: AppResult.Failure(AppError.Serialization)
 }
+
+private const val NOT_FOUND = 404

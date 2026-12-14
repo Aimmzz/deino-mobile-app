@@ -11,6 +11,7 @@ import com.deino.core.prayer.domain.PrayerRepository
 import com.deino.core.prayer.domain.UpcomingPrayer
 import com.deino.core.prayer.domain.hasStarted
 import com.deino.core.prayer.domain.upcoming
+import com.deino.core.prayer.reminder.PrayerReminderScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -46,6 +47,10 @@ sealed interface PrayerUiState {
         val schedule: DaySchedule,
         val upcoming: UpcomingPrayer,
         val prayed: Set<Prayer>,
+        val reminders: Set<Prayer>,
+        /** Pengingat aktif tapi izin alarm tepat waktu belum ada (Android 12+). */
+        val reminderMayBeLate: Boolean,
+        val notificationDenied: Boolean,
     ) : PrayerUiState {
         fun canMark(prayer: Prayer): Boolean = schedule.hasStarted(prayer, now)
     }
@@ -54,11 +59,18 @@ sealed interface PrayerUiState {
 @OptIn(ExperimentalCoroutinesApi::class)
 class PrayerViewModel(
     private val repository: PrayerRepository,
+    private val scheduler: PrayerReminderScheduler,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
     private val retry = MutableStateFlow(0)
     private val fetchError = MutableStateFlow<AppError?>(null)
+    private val notificationDenied = MutableStateFlow(false)
+
+    private val reminderState: Flow<ReminderState> = combine(
+        repository.reminders,
+        notificationDenied,
+    ) { reminders, denied -> ReminderState(reminders, denied) }
 
     /** Jam berjalan; cukup tiap 15 detik untuk hitung mundur dalam menit. */
     private val now: Flow<LocalDateTime> = flow {
@@ -81,8 +93,8 @@ class PrayerViewModel(
                 repository.schedule(location.id, tomorrow),
                 repository.prayedOn(today),
                 now,
-                fetchError,
-            ) { schedule, tomorrowSchedule, prayed, time, error ->
+                combine(fetchError, reminderState) { error, reminders -> error to reminders },
+            ) { schedule, tomorrowSchedule, prayed, time, (error, reminders) ->
                 when {
                     schedule != null -> PrayerUiState.Ready(
                         location = location,
@@ -90,6 +102,10 @@ class PrayerViewModel(
                         schedule = schedule,
                         upcoming = schedule.upcoming(time, tomorrowSchedule),
                         prayed = prayed,
+                        reminders = reminders.enabled,
+                        // Dibaca ulang tiap detak jam, jadi ikut berubah setelah kembali dari pengaturan.
+                        reminderMayBeLate = reminders.enabled.isNotEmpty() && !scheduler.canScheduleExact(),
+                        notificationDenied = reminders.notificationDenied,
                     )
                     error != null -> PrayerUiState.Failed(location, offline = error == AppError.Offline)
                     else -> PrayerUiState.Loading
@@ -119,6 +135,26 @@ class PrayerViewModel(
             repository.setPrayed(ready.schedule.date, prayer, prayed = prayer !in ready.prayed)
         }
     }
+
+    /**
+     * Nyalakan atau matikan pengingat [prayer]. Saat menyalakan, UI sudah meminta izin notifikasi;
+     * [notificationsAllowed] adalah hasilnya.
+     */
+    fun setReminder(prayer: Prayer, enabled: Boolean, notificationsAllowed: Boolean = true) {
+        notificationDenied.value = enabled && !notificationsAllowed
+        if (enabled && !notificationsAllowed) return
+        viewModelScope.launch { repository.setReminder(prayer, enabled) }
+    }
+
+    fun dismissNotificationDenied() {
+        notificationDenied.value = false
+    }
+
+    fun openExactAlarmSettings() {
+        scheduler.openExactAlarmSettings()
+    }
+
+    private data class ReminderState(val enabled: Set<Prayer>, val notificationDenied: Boolean)
 
     private companion object {
         const val TICK_MS = 15_000L

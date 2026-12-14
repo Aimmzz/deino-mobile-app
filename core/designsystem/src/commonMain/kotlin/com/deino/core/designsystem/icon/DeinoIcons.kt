@@ -146,6 +146,21 @@ object DeinoIcons {
 
     val ChevronDown: ImageVector by lazy { strokeIcon("ChevronDown", "M6 9L12 15L18 9") }
 
+    val Bell: ImageVector by lazy { strokeIcon("Bell", BELL, "M10 21H14") }
+
+    val BellOff: ImageVector by lazy { strokeIcon("BellOff", BELL, "M10 21H14", "M3 3L21 21") }
+
+    val Locate: ImageVector by lazy {
+        strokeIcon(
+            "Locate",
+            "M19 12A7 7 0 1 1 5 12A7 7 0 1 1 19 12Z",
+            "M14 12A2 2 0 1 1 10 12A2 2 0 1 1 14 12Z",
+            "M12 2V5M12 19V22M2 12H5M19 12H22",
+        )
+    }
+
+    private const val BELL = "M6 16V11A6 6 0 0 1 18 11V16L20 18H4L6 16Z"
+
     private const val BOOKMARK = "M6 4.5C6 3.7 6.7 3 7.5 3L16.5 3C17.3 3 18 3.7 18 4.5L18 21L12 17L6 21L6 4.5Z"
 
     private fun filledIcon(name: String, vararg paths: String, outlined: Boolean = true): ImageVector =

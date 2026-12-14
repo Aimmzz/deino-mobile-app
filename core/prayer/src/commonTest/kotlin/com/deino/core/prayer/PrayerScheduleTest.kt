@@ -58,5 +58,6 @@ class PrayerScheduleTest {
     fun locationNamesAreTitleCased() {
         assertEquals("Kota Kediri", "KOTA KEDIRI".toLocationName())
         assertEquals("Kab. Kediri", "KAB. KEDIRI".toLocationName())
+        assertEquals("DKI Jakarta", "DKI JAKARTA".toLocationName())
     }
 }

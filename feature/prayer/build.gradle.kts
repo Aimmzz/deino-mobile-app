@@ -8,5 +8,8 @@ kotlin {
             implementation(projects.core.prayer)
             implementation(projects.core.platform)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
     }
 }

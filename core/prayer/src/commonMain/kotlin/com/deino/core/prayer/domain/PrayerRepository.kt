@@ -6,6 +6,7 @@ import com.deino.core.database.entity.PrayerLogEntity
 import com.deino.core.database.entity.PrayerScheduleEntity
 import com.deino.core.datastore.AppSettingsRepository
 import com.deino.core.datastore.PrayerLocation
+import com.deino.core.platform.location.DeviceArea
 import com.deino.core.prayer.data.PrayerApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -32,6 +33,35 @@ class PrayerRepository internal constructor(
             is AppResult.Failure -> result
             is AppResult.Success -> AppResult.Success(result.data.map { PrayerLocation(it.id, it.lokasi.toLocationName()) })
         }
+    }
+
+    /**
+     * Cocokkan wilayah dari GPS dengan kab/kota myQuran.
+     * Hasil sukses berisi null bila wilayahnya tidak dikenali.
+     */
+    suspend fun findLocation(area: DeviceArea): AppResult<PrayerLocation?> {
+        for (name in listOfNotNull(area.district, area.locality)) {
+            val wanted = name.toAreaName()
+            for (keyword in wanted.searchKeywords()) {
+                when (val result = searchLocations(keyword)) {
+                    is AppResult.Failure -> return result
+                    is AppResult.Success -> wanted.bestMatch(result.data)?.let { match ->
+                        return AppResult.Success(match.copy(province = area.province ?: match.province))
+                    }
+                }
+            }
+        }
+        return AppResult.Success(null)
+    }
+
+    /** Sholat yang pengingatnya aktif. */
+    val reminders: Flow<Set<Prayer>> = settings.prayerReminders.map { names ->
+        names.mapNotNull { name -> Prayer.entries.firstOrNull { it.name == name } }.toSet()
+    }
+
+    suspend fun setReminder(prayer: Prayer, enabled: Boolean) {
+        val current = reminders.first()
+        settings.setPrayerReminders((if (enabled) current + prayer else current - prayer).map { it.name }.toSet())
     }
 
     suspend fun setLocation(location: PrayerLocation) {
@@ -90,7 +120,10 @@ class PrayerRepository internal constructor(
 /** "KOTA KEDIRI" jadi "Kota Kediri", "KAB. KEDIRI" jadi "Kab. Kediri". */
 internal fun String.toLocationName(): String =
     trim().lowercase().split(' ').filter { it.isNotEmpty() }
-        .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
+        .joinToString(" ") { word -> if (word in ACRONYMS) word.uppercase() else word.replaceFirstChar { it.uppercase() } }
+
+/** "DKI Jakarta", "DI Yogyakarta". */
+private val ACRONYMS = setOf("dki", "di", "diy")
 
 private fun PrayerScheduleEntity.toDomain(): DaySchedule? = runCatching {
     DaySchedule(

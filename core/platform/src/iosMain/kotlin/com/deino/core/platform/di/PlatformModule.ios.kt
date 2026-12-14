@@ -6,11 +6,14 @@ import com.deino.core.platform.connectivity.ConnectivityObserver
 import com.deino.core.platform.connectivity.IosConnectivityObserver
 import com.deino.core.platform.share.IosTextSharer
 import com.deino.core.platform.share.TextSharer
+import com.deino.core.platform.location.IosDeviceLocator
+import com.deino.core.platform.location.DeviceLocator
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
 actual val platformModule: Module = module {
     single<ConnectivityObserver> { IosConnectivityObserver() }
     single<TextSharer> { IosTextSharer() }
+    single<DeviceLocator> { IosDeviceLocator() }
     factory<AudioPlayer> { IosAudioPlayer() }
 }

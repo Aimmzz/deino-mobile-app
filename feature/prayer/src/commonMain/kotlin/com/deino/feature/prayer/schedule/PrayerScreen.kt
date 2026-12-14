@@ -24,11 +24,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -51,6 +56,8 @@ import com.deino.core.designsystem.component.MascotPose
 import com.deino.core.designsystem.icon.DeinoIcons
 import com.deino.core.designsystem.theme.DeinoTheme
 import com.deino.core.prayer.domain.Prayer
+import com.deino.feature.prayer.permission.AppPermission
+import com.deino.feature.prayer.permission.rememberPermissionRequest
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.PI
 import kotlin.math.sin
@@ -58,9 +65,24 @@ import kotlin.math.sin
 @Composable
 fun PrayerRoute(onChangeLocation: () -> Unit, viewModel: PrayerViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var pendingReminder by remember { mutableStateOf<Prayer?>(null) }
+    val requestNotifications = rememberPermissionRequest(AppPermission.Notifications) { granted ->
+        pendingReminder?.let { viewModel.setReminder(it, enabled = true, notificationsAllowed = granted) }
+        pendingReminder = null
+    }
     PrayerScreen(
         state = state,
         onTogglePrayed = viewModel::togglePrayed,
+        onToggleReminder = { prayer, enabled ->
+            if (enabled) {
+                pendingReminder = prayer
+                requestNotifications()
+            } else {
+                viewModel.setReminder(prayer, enabled = false)
+            }
+        },
+        onAllowExactAlarm = viewModel::openExactAlarmSettings,
+        onDismissNotificationDenied = viewModel::dismissNotificationDenied,
         onRetry = viewModel::retry,
         onChangeLocation = onChangeLocation,
     )
@@ -70,6 +92,9 @@ fun PrayerRoute(onChangeLocation: () -> Unit, viewModel: PrayerViewModel = koinV
 internal fun PrayerScreen(
     state: PrayerUiState,
     onTogglePrayed: (Prayer) -> Unit,
+    onToggleReminder: (Prayer, Boolean) -> Unit,
+    onAllowExactAlarm: () -> Unit,
+    onDismissNotificationDenied: () -> Unit,
     onRetry: () -> Unit,
     onChangeLocation: () -> Unit,
 ) {
@@ -116,6 +141,19 @@ internal fun PrayerScreen(
             is PrayerUiState.Ready -> {
                 NextPrayerCard(state)
                 ExtraTimes(state)
+                if (state.notificationDenied) {
+                    Notice(
+                        text = "Notifikasi Deino diblokir. Izinkan notifikasi di Pengaturan HP agar pengingat sholat bisa muncul.",
+                        action = "Tutup",
+                        onAction = onDismissNotificationDenied,
+                    )
+                } else if (state.reminderMayBeLate) {
+                    Notice(
+                        text = "Pengingat bisa telat beberapa menit. Izinkan \"Alarm & pengingat\" supaya tepat waktu.",
+                        action = "Izinkan",
+                        onAction = onAllowExactAlarm,
+                    )
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Prayer.entries.forEach { prayer ->
                         PrayerRow(
@@ -124,12 +162,14 @@ internal fun PrayerScreen(
                             prayed = prayer in state.prayed,
                             isNext = !state.upcoming.isTomorrow && state.upcoming.prayer == prayer,
                             enabled = state.canMark(prayer),
+                            reminder = prayer in state.reminders,
                             onToggle = { onTogglePrayed(prayer) },
+                            onToggleReminder = { onToggleReminder(prayer, prayer !in state.reminders) },
                         )
                     }
                 }
                 Text(
-                    "Centang sholat yang sudah dikerjakan. Sholat yang belum masuk waktunya belum bisa dicentang.",
+                    "Centang sholat yang sudah dikerjakan. Ketuk lonceng untuk pengingat saat masuk waktu sholat.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -324,7 +364,9 @@ private fun PrayerRow(
     prayed: Boolean,
     isNext: Boolean,
     enabled: Boolean,
+    reminder: Boolean,
     onToggle: () -> Unit,
+    onToggleReminder: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -335,7 +377,7 @@ private fun PrayerRow(
         border = BorderStroke(if (isNext) 2.dp else 1.dp, if (isNext) colors.primary else colors.outlineVariant),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -355,7 +397,33 @@ private fun PrayerRow(
                 fontWeight = FontWeight.ExtraBold,
                 color = if (isNext) colors.primary else colors.onSurface,
             )
+            IconButton(onClick = onToggleReminder, modifier = Modifier) {
+                Icon(
+                    if (reminder) DeinoIcons.Bell else DeinoIcons.BellOff,
+                    contentDescription = if (reminder) "Matikan pengingat ${prayer.label}" else "Nyalakan pengingat ${prayer.label}",
+                    tint = if (reminder) colors.primary else colors.outline,
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun Notice(text: String, action: String, onAction: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.large)
+            .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onAction) { Text(action, fontWeight = FontWeight.Bold) }
     }
 }
 

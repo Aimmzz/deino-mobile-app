@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.deino.core.common.result.AppError
 import com.deino.core.common.result.AppResult
 import com.deino.core.datastore.PrayerLocation
+import com.deino.core.platform.location.DeviceLocator
+import com.deino.core.platform.location.LocateResult
 import com.deino.core.prayer.domain.PrayerRepository
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
@@ -24,6 +26,9 @@ import kotlinx.coroutines.launch
 
 enum class SearchStatus { Idle, Searching, Done, Offline, Failed }
 
+/** Hasil tombol "Gunakan lokasiku". */
+enum class LocateStatus { Idle, Locating, Found, PermissionDenied, LocationOff, NotRecognized, Offline, Failed }
+
 data class LocationUiState(
     val query: String = "",
     val results: List<PrayerLocation> = emptyList(),
@@ -31,12 +36,17 @@ data class LocationUiState(
     val status: SearchStatus = SearchStatus.Idle,
     /** Sudah punya lokasi sebelumnya, jadi layar bisa ditutup tanpa memilih. */
     val canGoBack: Boolean = false,
+    val canLocate: Boolean = false,
+    val locateStatus: LocateStatus = LocateStatus.Idle,
 )
 
 @OptIn(FlowPreview::class)
-class LocationViewModel(private val repository: PrayerRepository) : ViewModel() {
+class LocationViewModel(
+    private val repository: PrayerRepository,
+    private val locator: DeviceLocator,
+) : ViewModel() {
 
-    private val _state = MutableStateFlow(LocationUiState())
+    private val _state = MutableStateFlow(LocationUiState(canLocate = locator.isSupported))
     val state: StateFlow<LocationUiState> = _state.asStateFlow()
 
     private val _saved = Channel<Unit>(Channel.BUFFERED)
@@ -55,7 +65,33 @@ class LocationViewModel(private val repository: PrayerRepository) : ViewModel() 
     }
 
     fun onQueryChange(query: String) {
-        _state.update { it.copy(query = query) }
+        _state.update { it.copy(query = query, locateStatus = LocateStatus.Idle) }
+    }
+
+    /** Dipanggil setelah UI meminta izin lokasi; [permitted] adalah hasilnya. */
+    fun useMyLocation(permitted: Boolean) {
+        if (!permitted) {
+            _state.update { it.copy(locateStatus = LocateStatus.PermissionDenied) }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(locateStatus = LocateStatus.Locating) }
+            val status = when (val located = locator.currentArea()) {
+                LocateResult.NoPermission -> LocateStatus.PermissionDenied
+                LocateResult.LocationOff -> LocateStatus.LocationOff
+                LocateResult.Failed -> LocateStatus.Failed
+                is LocateResult.Found -> when (val match = repository.findLocation(located.area)) {
+                    is AppResult.Failure -> if (match.error == AppError.Offline) LocateStatus.Offline else LocateStatus.Failed
+                    is AppResult.Success -> match.data?.let { found ->
+                        _state.update {
+                            it.copy(query = "", results = listOf(found), selected = found, status = SearchStatus.Idle)
+                        }
+                        LocateStatus.Found
+                    } ?: LocateStatus.NotRecognized
+                }
+            }
+            _state.update { it.copy(locateStatus = status) }
+        }
     }
 
     fun onSelect(location: PrayerLocation) {
@@ -72,7 +108,10 @@ class LocationViewModel(private val repository: PrayerRepository) : ViewModel() 
 
     private suspend fun search(query: String) {
         if (query.length < MIN_QUERY) {
-            _state.update { it.copy(results = emptyList(), status = SearchStatus.Idle) }
+            // Hasil dari GPS tetap ditampilkan sampai pengguna mulai mengetik.
+            if (_state.value.locateStatus != LocateStatus.Found) {
+                _state.update { it.copy(results = emptyList(), status = SearchStatus.Idle) }
+            }
             return
         }
         _state.update { it.copy(status = SearchStatus.Searching) }

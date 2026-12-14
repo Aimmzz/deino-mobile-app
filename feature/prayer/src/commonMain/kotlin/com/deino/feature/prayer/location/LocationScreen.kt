@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,16 +36,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.deino.core.datastore.PrayerLocation
 import com.deino.core.designsystem.component.DeinoButton
+import com.deino.core.designsystem.component.DeinoButtonStyle
 import com.deino.core.designsystem.icon.DeinoIcons
+import com.deino.feature.prayer.permission.AppPermission
+import com.deino.feature.prayer.permission.rememberPermissionRequest
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LocationRoute(onBack: () -> Unit, onSaved: () -> Unit, viewModel: LocationViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.saved.collect { onSaved() } }
+    val requestLocation = rememberPermissionRequest(AppPermission.Location, viewModel::useMyLocation)
     LocationScreen(
         state = state,
         onBack = onBack,
+        onUseMyLocation = requestLocation,
         onQueryChange = viewModel::onQueryChange,
         onSelect = viewModel::onSelect,
         onSave = viewModel::save,
@@ -56,6 +62,7 @@ fun LocationRoute(onBack: () -> Unit, onSaved: () -> Unit, viewModel: LocationVi
 internal fun LocationScreen(
     state: LocationUiState,
     onBack: () -> Unit,
+    onUseMyLocation: () -> Unit,
     onQueryChange: (String) -> Unit,
     onSelect: (PrayerLocation) -> Unit,
     onSave: () -> Unit,
@@ -72,6 +79,26 @@ internal fun LocationScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
+            if (state.canLocate) {
+                DeinoButton(
+                    text = if (state.locateStatus == LocateStatus.Locating) "Mencari lokasimu..." else "Gunakan lokasiku",
+                    onClick = onUseMyLocation,
+                    style = DeinoButtonStyle.Outline,
+                    enabled = state.locateStatus != LocateStatus.Locating,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+                LocateStatusText(state.locateStatus)
+                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    HorizontalDivider(Modifier.weight(1f))
+                    Text(
+                        "atau cari manual",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    HorizontalDivider(Modifier.weight(1f))
+                }
+            }
             OutlinedTextField(
                 value = state.query,
                 onValueChange = onQueryChange,
@@ -147,6 +174,24 @@ private fun LocationOption(location: PrayerLocation, selected: Boolean, onClick:
             }
         }
     }
+}
+
+@Composable
+private fun LocateStatusText(status: LocateStatus) {
+    val text = when (status) {
+        LocateStatus.Idle, LocateStatus.Locating -> return
+        LocateStatus.Found -> "Lokasimu ditemukan. Periksa lalu simpan."
+        LocateStatus.PermissionDenied -> "Izin lokasi tidak diberikan. Cari kab/kota secara manual saja."
+        LocateStatus.LocationOff -> "Lokasi HP sedang mati. Nyalakan lokasi lalu coba lagi."
+        LocateStatus.NotRecognized -> "Kab/kota tempatmu belum dikenali. Cari secara manual saja."
+        LocateStatus.Offline -> "Butuh internet untuk mencari lokasimu."
+        LocateStatus.Failed -> "Lokasimu belum bisa ditemukan. Coba lagi atau cari manual."
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (status == LocateStatus.Found) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

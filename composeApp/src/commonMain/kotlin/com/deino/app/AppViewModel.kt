@@ -2,6 +2,7 @@ package com.deino.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.deino.core.prayer.reminder.PrayerReminderSync
 import com.deino.core.datastore.AppSettingsRepository
 import com.deino.core.datastore.ThemeMode
 import com.deino.core.quran.domain.QuranDownloadRepository
@@ -19,6 +20,7 @@ import kotlinx.coroutines.launch
 class AppViewModel(
     settings: AppSettingsRepository,
     private val quranDownload: QuranDownloadRepository,
+    reminderSync: PrayerReminderSync,
 ) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> =
@@ -31,6 +33,8 @@ class AppViewModel(
     init {
         // Unduhan Al-Qur'an selalu dilanjutkan; WorkManager (KEEP) mencegah duplikat.
         quranDownload.start()
+        // Pengingat sholat disusun ulang saat aplikasi dibuka dan tiap kali pengaturannya berubah.
+        viewModelScope.launch { reminderSync.syncOnChanges() }
         viewModelScope.launch {
             val skipDownloadScreen = settings.quranDownloadDismissed.first() || quranDownload.isCompleteNow()
             _startDestination.value = if (skipDownloadScreen) HomeDestination else QuranDownloadDestination

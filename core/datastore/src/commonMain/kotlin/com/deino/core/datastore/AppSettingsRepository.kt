@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -87,6 +88,13 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /** Nama sholat (enum Prayer) yang pengingatnya aktif. */
+    val prayerReminders: Flow<Set<String>> = dataStore.data.map { it[Keys.PRAYER_REMINDERS].orEmpty() }
+
+    suspend fun setPrayerReminders(prayers: Set<String>) {
+        dataStore.edit { it[Keys.PRAYER_REMINDERS] = prayers }
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[Keys.THEME_MODE] = mode.name }
     }
@@ -104,6 +112,7 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         val PRAYER_LOCATION_ID = stringPreferencesKey("prayer_location_id")
         val PRAYER_LOCATION_NAME = stringPreferencesKey("prayer_location_name")
         val PRAYER_LOCATION_PROVINCE = stringPreferencesKey("prayer_location_province")
+        val PRAYER_REMINDERS = stringSetPreferencesKey("prayer_reminders")
     }
 }
 

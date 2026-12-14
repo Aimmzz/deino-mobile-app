@@ -27,6 +27,9 @@ kotlin {
             implementation(projects.feature.prayer)
             implementation(projects.feature.target)
             implementation(projects.feature.profile)
+            implementation(projects.feature.doa)
+            implementation(projects.feature.qibla)
+            implementation(projects.core.doa)
 
             implementation(libs.androidx.navigation.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)

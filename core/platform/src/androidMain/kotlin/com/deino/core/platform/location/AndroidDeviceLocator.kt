@@ -21,14 +21,44 @@ import kotlin.coroutines.resume
 internal class AndroidDeviceLocator(private val context: Context) : DeviceLocator {
     override val isSupported: Boolean = true
 
-    override suspend fun currentArea(): LocateResult {
-        if (!hasPermission()) return LocateResult.NoPermission
-        val manager = context.getSystemService(LocationManager::class.java) ?: return LocateResult.Failed
+    override suspend fun currentArea(): LocateResult = when (val position = locate()) {
+        is Located.Found -> reverseGeocode(position.location)?.let { LocateResult.Found(it) } ?: LocateResult.Failed
+        Located.NoPermission -> LocateResult.NoPermission
+        Located.LocationOff -> LocateResult.LocationOff
+        Located.Failed -> LocateResult.Failed
+    }
+
+    override suspend fun currentPosition(): PositionResult = when (val position = locate()) {
+        is Located.Found -> PositionResult.Found(Coordinates(position.location.latitude, position.location.longitude))
+        Located.NoPermission -> PositionResult.NoPermission
+        Located.LocationOff -> PositionResult.LocationOff
+        Located.Failed -> PositionResult.Failed
+    }
+
+    @Suppress("DEPRECATION")
+    override suspend fun coordinatesOf(placeName: String): Coordinates? = withContext(Dispatchers.IO) {
+        if (!Geocoder.isPresent()) return@withContext null
+        runCatching { Geocoder(context, Locale.forLanguageTag("id-ID")).getFromLocationName(placeName, 1) }
+            .onFailure { Log.w(TAG, "Geocoder nama tempat gagal", it) }
+            .getOrNull()?.firstOrNull()
+            ?.let { Coordinates(it.latitude, it.longitude) }
+    }
+
+    private sealed interface Located {
+        data class Found(val location: Location) : Located
+        data object NoPermission : Located
+        data object LocationOff : Located
+        data object Failed : Located
+    }
+
+    private suspend fun locate(): Located {
+        if (!hasPermission()) return Located.NoPermission
+        val manager = context.getSystemService(LocationManager::class.java) ?: return Located.Failed
         val providers = manager.getProviders(true).filter { it != LocationManager.PASSIVE_PROVIDER }
-        if (providers.isEmpty()) return LocateResult.LocationOff
+        if (providers.isEmpty()) return Located.LocationOff
         val location = currentLocation(manager, providers)
-            ?: return LocateResult.Failed.also { Log.w(TAG, "Posisi tidak didapat dari $providers") }
-        return reverseGeocode(location)?.let { LocateResult.Found(it) } ?: LocateResult.Failed
+            ?: return Located.Failed.also { Log.w(TAG, "Posisi tidak didapat dari $providers") }
+        return Located.Found(location)
     }
 
     private fun hasPermission(): Boolean = listOf(

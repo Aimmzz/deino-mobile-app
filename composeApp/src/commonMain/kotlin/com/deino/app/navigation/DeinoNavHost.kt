@@ -13,9 +13,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.deino.feature.doa.navigation.DoaDetailDestination
+import com.deino.feature.doa.navigation.DoaListDestination
+import com.deino.feature.doa.navigation.DzikirDestination
+import com.deino.feature.doa.navigation.doaScreens
 import com.deino.feature.home.navigation.HomeDestination
 import com.deino.feature.home.navigation.homeScreen
 import com.deino.feature.prayer.navigation.PrayerLocationDestination
+import com.deino.feature.qibla.navigation.QiblaDestination
+import com.deino.feature.qibla.navigation.qiblaScreen
 import com.deino.feature.prayer.navigation.prayerLocationScreen
 import com.deino.feature.prayer.navigation.prayerScreen
 import com.deino.feature.quran.navigation.BookmarkDestination
@@ -72,6 +78,17 @@ private fun DeinoNavGraph(navController: NavHostController, startDestination: An
             onOpenQuranDownload = { navController.navigate(QuranDownloadDestination) { launchSingleTop = true } },
             onOpenQuran = { navController.navigate(SurahListDestination) { launchSingleTop = true } },
             onContinueReading = navController::openReader,
+            onOpenDoa = { navController.navigate(DoaListDestination) { launchSingleTop = true } },
+            onOpenQibla = { navController.navigate(QiblaDestination) { launchSingleTop = true } },
+        )
+        doaScreens(
+            onBack = { navController.popBackStack() },
+            onOpenDoa = { id -> navController.navigate(DoaDetailDestination(id)) },
+            onStartDzikir = { navController.navigate(DzikirDestination) { launchSingleTop = true } },
+        )
+        qiblaScreen(
+            onBack = { navController.popBackStack() },
+            onChooseCity = { navController.navigate(PrayerLocationDestination) { launchSingleTop = true } },
         )
         quranDownloadScreen(
             onFinished = {

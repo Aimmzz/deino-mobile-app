@@ -21,6 +21,9 @@ interface UserDataDao {
     @Query("DELETE FROM bookmark")
     suspend fun clearBookmarks()
 
+    @Query("DELETE FROM doa_favorite")
+    suspend fun clearDoaFavorites()
+
     @Query("DELETE FROM bookmark_label")
     suspend fun clearBookmarkLabels()
 }

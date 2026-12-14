@@ -15,4 +15,5 @@ val databaseModule = module {
     single { get<DeinoDatabase>().prayerDao() }
     single { get<DeinoDatabase>().ibadahDao() }
     single { get<DeinoDatabase>().userDataDao() }
+    single { get<DeinoDatabase>().doaDao() }
 }

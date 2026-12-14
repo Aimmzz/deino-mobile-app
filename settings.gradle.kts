@@ -44,6 +44,7 @@ include(":core:platform")
 include(":core:quran")
 include(":core:prayer")
 include(":core:target")
+include(":core:doa")
 
 // Fitur
 include(":feature:home")
@@ -51,3 +52,5 @@ include(":feature:quran")
 include(":feature:prayer")
 include(":feature:target")
 include(":feature:profile")
+include(":feature:doa")
+include(":feature:qibla")

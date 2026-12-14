@@ -175,6 +175,39 @@ object DeinoIcons {
         filledIcon("Star", "M12 2.5L14.9 8.6L21.5 9.4L16.6 13.9L17.9 20.5L12 17.2L6.1 20.5L7.4 13.9L2.5 9.4L9.1 8.6Z")
     }
 
+    /** Bintang garis untuk favorit yang belum dipilih. */
+    val StarOutline: ImageVector by lazy {
+        strokeIcon("StarOutline", "M12 2.5L14.9 8.6L21.5 9.4L16.6 13.9L17.9 20.5L12 17.2L6.1 20.5L7.4 13.9L2.5 9.4L9.1 8.6Z")
+    }
+
+    /** Untaian tasbih. */
+    val Tasbih: ImageVector by lazy {
+        strokeIcon(
+            "Tasbih",
+            "M12 3A6.5 6.5 0 1 1 11.99 3",
+            "M12 16V19M10.5 21H13.5",
+            "M13 3A1 1 0 1 1 11 3A1 1 0 1 1 13 3Z",
+        )
+    }
+
+    /** Dua tangan menengadah berdoa. */
+    val Doa: ImageVector by lazy {
+        strokeIcon(
+            "Doa",
+            "M11 20L11 12C11 10 9.5 8.5 8 7.5L5 5.5C4.2 5 3 5.5 3 6.5L3 13L7 18L7 20",
+            "M13 20L13 12C13 10 14.5 8.5 16 7.5L19 5.5C19.8 5 21 5.5 21 6.5L21 13L17 18L17 20",
+        )
+    }
+
+    /** Kompas, untuk arah kiblat. */
+    val Compass: ImageVector by lazy {
+        strokeIcon(
+            "Compass",
+            "M21 12C21 16.97 16.97 21 12 21C7.03 21 3 16.97 3 12C3 7.03 7.03 3 12 3C16.97 3 21 7.03 21 12Z",
+            "M15.5 8.5L13.5 13.5L8.5 15.5L10.5 10.5Z",
+        )
+    }
+
     private const val BELL = "M6 16V11A6 6 0 0 1 18 11V16L20 18H4L6 16Z"
 
     private const val BOOKMARK = "M6 4.5C6 3.7 6.7 3 7.5 3L16.5 3C17.3 3 18 3.7 18 4.5L18 21L12 17L6 21L6 4.5Z"

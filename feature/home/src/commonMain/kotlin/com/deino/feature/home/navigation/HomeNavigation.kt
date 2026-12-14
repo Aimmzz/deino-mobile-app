@@ -12,12 +12,16 @@ fun NavGraphBuilder.homeScreen(
     onOpenQuranDownload: () -> Unit,
     onOpenQuran: () -> Unit,
     onContinueReading: (surah: Int, ayah: Int) -> Unit,
+    onOpenDoa: () -> Unit,
+    onOpenQibla: () -> Unit,
 ) {
     composable<HomeDestination> {
         HomeRoute(
             onOpenQuranDownload = onOpenQuranDownload,
             onOpenQuran = onOpenQuran,
             onContinueReading = onContinueReading,
+            onOpenDoa = onOpenDoa,
+            onOpenQibla = onOpenQibla,
         )
     }
 }

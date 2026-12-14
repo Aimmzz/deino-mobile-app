@@ -3,6 +3,7 @@ package com.deino.core.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -104,6 +105,24 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /** Koordinat terakhir yang diketahui (untuk arah kiblat), [latitude, longitude]; null bila belum ada. */
+    val lastCoordinates: Flow<Pair<Double, Double>?> = dataStore.data.map { prefs ->
+        val lat = prefs[Keys.LAST_LATITUDE] ?: return@map null
+        val lng = prefs[Keys.LAST_LONGITUDE] ?: return@map null
+        lat to lng
+    }
+
+    /** Asal [lastCoordinates]: "device" atau "city:<id lokasi jadwal sholat>". */
+    val lastCoordinatesSource: Flow<String?> = dataStore.data.map { it[Keys.LAST_COORDINATES_SOURCE] }
+
+    suspend fun setLastCoordinates(latitude: Double, longitude: Double, source: String) {
+        dataStore.edit {
+            it[Keys.LAST_LATITUDE] = latitude
+            it[Keys.LAST_LONGITUDE] = longitude
+            it[Keys.LAST_COORDINATES_SOURCE] = source
+        }
+    }
+
     /** Nama panggilan pengguna; null bila belum diisi. */
     val userName: Flow<String?> = dataStore.data.map { it[Keys.USER_NAME] }
 
@@ -122,7 +141,7 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
             listOf(
                 Keys.LAST_READ_SURAH, Keys.LAST_READ_AYAH, Keys.LAST_READ_AT, Keys.KHATAM_START_EPOCH_DAY,
                 Keys.WEEKLY_PAGE_TARGET, Keys.PRAYER_LOCATION_ID, Keys.PRAYER_LOCATION_NAME, Keys.PRAYER_LOCATION_PROVINCE,
-                Keys.PRAYER_REMINDERS, Keys.TILAWAH_REMINDER_MINUTE, Keys.USER_NAME,
+                Keys.PRAYER_REMINDERS, Keys.TILAWAH_REMINDER_MINUTE, Keys.USER_NAME, Keys.LAST_LATITUDE, Keys.LAST_LONGITUDE, Keys.LAST_COORDINATES_SOURCE,
             ).forEach { prefs.remove(it) }
         }
     }
@@ -147,6 +166,9 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         val PRAYER_REMINDERS = stringSetPreferencesKey("prayer_reminders")
         val TILAWAH_REMINDER_MINUTE = intPreferencesKey("tilawah_reminder_minute")
         val USER_NAME = stringPreferencesKey("user_name")
+        val LAST_LATITUDE = doublePreferencesKey("last_latitude")
+        val LAST_LONGITUDE = doublePreferencesKey("last_longitude")
+        val LAST_COORDINATES_SOURCE = stringPreferencesKey("last_coordinates_source")
     }
 }
 

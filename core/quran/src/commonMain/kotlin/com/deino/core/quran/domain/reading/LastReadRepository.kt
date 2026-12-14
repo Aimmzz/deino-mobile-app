@@ -22,6 +22,7 @@ class LastReadRepository internal constructor(
             surahNumber = position.surahNumber,
             ayahNumber = position.ayahNumber,
             surahName = surah.nameLatin,
+            surahNameArabic = surah.nameArabic,
             page = ayah?.page,
             juz = ayah?.juz,
             savedAtEpochMillis = position.savedAtEpochMillis,

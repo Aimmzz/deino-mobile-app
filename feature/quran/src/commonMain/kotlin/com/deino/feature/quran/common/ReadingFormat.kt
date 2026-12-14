@@ -55,3 +55,6 @@ internal fun relativeDayTime(
         else -> relativeDay(epochMillis, now, timeZone).lowercase()
     }
 }
+
+/** "18 Feb 2027". */
+internal fun kotlinx.datetime.LocalDate.toShortDate(): String = "$day ${MONTHS[month.ordinal]} $year"

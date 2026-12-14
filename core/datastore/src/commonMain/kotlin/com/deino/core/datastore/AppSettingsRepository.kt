@@ -59,6 +59,20 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.ARABIC_FONT_SCALE] = scale }
     }
 
+    /** Hari (epoch day) khatam saat ini dimulai; null berarti belum pernah memulai ulang. */
+    val khatamStartEpochDay: Flow<Long?> = dataStore.data.map { it[Keys.KHATAM_START_EPOCH_DAY] }
+
+    suspend fun setKhatamStartEpochDay(epochDay: Long) {
+        dataStore.edit { it[Keys.KHATAM_START_EPOCH_DAY] = epochDay }
+    }
+
+    /** Target halaman tilawah per minggu. */
+    val weeklyPageTarget: Flow<Int> = dataStore.data.map { it[Keys.WEEKLY_PAGE_TARGET] ?: DEFAULT_WEEKLY_PAGE_TARGET }
+
+    suspend fun setWeeklyPageTarget(pages: Int) {
+        dataStore.edit { it[Keys.WEEKLY_PAGE_TARGET] = pages }
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[Keys.THEME_MODE] = mode.name }
     }
@@ -71,5 +85,10 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         val LAST_READ_AT = longPreferencesKey("last_read_at")
         val QURAN_READER_MODE = stringPreferencesKey("quran_reader_mode")
         val ARABIC_FONT_SCALE = floatPreferencesKey("arabic_font_scale")
+        val KHATAM_START_EPOCH_DAY = longPreferencesKey("khatam_start_epoch_day")
+        val WEEKLY_PAGE_TARGET = intPreferencesKey("weekly_page_target")
     }
 }
+
+/** 3 halaman sehari, sampai kuis onboarding mengaturnya. Kelipatan 7 agar pas dengan slider. */
+const val DEFAULT_WEEKLY_PAGE_TARGET = 21

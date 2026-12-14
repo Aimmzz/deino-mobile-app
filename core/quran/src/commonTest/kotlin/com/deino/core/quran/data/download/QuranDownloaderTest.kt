@@ -1,5 +1,6 @@
 package com.deino.core.quran.data.download
 
+import com.deino.core.database.dao.PageJuz
 import com.deino.core.database.dao.QuranDao
 import com.deino.core.database.dao.QuranStorageSummary
 import com.deino.core.database.entity.AyahEntity
@@ -151,6 +152,9 @@ private class FakeQuranDao : QuranDao {
 
     override suspend fun getAyah(surahNumber: Int, ayahNumber: Int): AyahEntity? = ayahs[surahNumber to ayahNumber]
     override suspend fun getFirstAyahOfPage(page: Int): AyahEntity? = ayahs.values.firstOrNull { it.page == page }
+
+    override fun observePageJuz(): Flow<List<PageJuz>> =
+        changes.map { ayahs.values.groupBy { it.page }.map { (page, list) -> PageJuz(page, list.minOf { it.juz }) } }
 
     override fun observeStorageSummary(): Flow<QuranStorageSummary> = changes.map {
         QuranStorageSummary(surahs.size, surahs.values.count { it.isDownloaded }, ayahs.size, 0)

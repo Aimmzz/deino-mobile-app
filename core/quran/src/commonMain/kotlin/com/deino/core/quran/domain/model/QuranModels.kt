@@ -60,6 +60,8 @@ data class LastRead(
     val surahNumber: Int,
     val ayahNumber: Int,
     val surahName: String,
+    /** Kosong bila surah belum diunduh. */
+    val surahNameArabic: String = "",
     val page: Int?,
     val juz: Int?,
     val savedAtEpochMillis: Long,

@@ -8,20 +8,24 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.deino.core.database.dao.BookmarkDao
 import com.deino.core.database.dao.QuranDao
+import com.deino.core.database.dao.TilawahDao
 import com.deino.core.database.entity.AyahEntity
 import com.deino.core.database.entity.BookmarkEntity
 import com.deino.core.database.entity.BookmarkLabelEntity
 import com.deino.core.database.entity.SurahEntity
+import com.deino.core.database.entity.TilawahLogEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
 @Database(
-    entities = [SurahEntity::class, AyahEntity::class, BookmarkLabelEntity::class, BookmarkEntity::class],
-    version = 2,
+    entities = [SurahEntity::class, AyahEntity::class, BookmarkLabelEntity::class, BookmarkEntity::class, TilawahLogEntity::class],
+    version = 3,
     exportSchema = true,
     autoMigrations = [
         // v2: tabel bookmark dan label bookmark.
         AutoMigration(from = 1, to = 2),
+        // v3: catatan halaman yang dibaca per hari (tilawah dan khatam).
+        AutoMigration(from = 2, to = 3),
     ],
 )
 @ConstructedBy(DeinoDatabaseConstructor::class)
@@ -29,6 +33,8 @@ abstract class DeinoDatabase : RoomDatabase() {
     abstract fun quranDao(): QuranDao
 
     abstract fun bookmarkDao(): BookmarkDao
+
+    abstract fun tilawahDao(): TilawahDao
 
     companion object {
         const val NAME = "deino.db"

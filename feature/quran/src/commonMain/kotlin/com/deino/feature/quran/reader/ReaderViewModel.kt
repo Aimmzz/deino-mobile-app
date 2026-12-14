@@ -17,6 +17,7 @@ import com.deino.core.quran.domain.reading.BookmarkRepository
 import com.deino.core.quran.domain.reading.LastReadRepository
 import com.deino.core.quran.domain.reading.QuranReadingRepository
 import com.deino.core.quran.domain.reading.TafsirRepository
+import com.deino.core.quran.domain.tilawah.TilawahRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -26,6 +27,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -52,6 +55,7 @@ class ReaderViewModel(
     private val bookmarkRepository: BookmarkRepository,
     private val tafsirRepository: TafsirRepository,
     private val lastReadRepository: LastReadRepository,
+    private val tilawahRepository: TilawahRepository,
     private val settings: AppSettingsRepository,
     private val audioPlayer: AudioPlayer,
     private val sharer: TextSharer,
@@ -109,6 +113,7 @@ class ReaderViewModel(
             }
             if (initialAyah > 0) lastReadRepository.save(initialSurah, startAyah)
             observeReadingPosition()
+            recordPagesRead()
         }
     }
 
@@ -241,6 +246,24 @@ class ReaderViewModel(
             .launchIn(viewModelScope)
     }
 
+    /** Halaman dicatat sebagai dibaca setelah terbuka cukup lama, untuk progres khatam dan target. */
+    private fun recordPagesRead() {
+        viewModelScope.launch {
+            state.map { s ->
+                when (s.mode) {
+                    QuranReaderMode.PerAyah -> s.ayahs.firstOrNull { it.ayahNumber == s.currentAyah }?.page
+                    QuranReaderMode.Page -> s.currentPage
+                }
+            }
+                .filterNotNull()
+                .distinctUntilChanged()
+                .collectLatest { page ->
+                    delay(PAGE_READ_DWELL_MS)
+                    tilawahRepository.recordPageRead(page)
+                }
+        }
+    }
+
     private fun openTafsir(ayah: Ayah, source: TafsirSource) {
         val key = ayah.surahNumber to ayah.ayahNumber
         val cached = tafsirCache[key]
@@ -330,6 +353,9 @@ class ReaderViewModel(
 
     private companion object {
         const val SAVE_POSITION_DELAY_MS = 800L
+
+        // Cukup lama untuk benar-benar membaca, bukan sekadar menggeser lewat.
+        const val PAGE_READ_DWELL_MS = 15_000L
     }
 }
 

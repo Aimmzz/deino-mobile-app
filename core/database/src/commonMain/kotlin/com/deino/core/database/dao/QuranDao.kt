@@ -38,6 +38,10 @@ interface QuranDao {
     @Query("SELECT * FROM ayah WHERE page = :page ORDER BY surahNumber, ayahNumber LIMIT 1")
     suspend fun getFirstAyahOfPage(page: Int): AyahEntity?
 
+    /** Juz tiap halaman mushaf (halaman yang belum diunduh tidak ada). */
+    @Query("SELECT page, MIN(juz) AS juz FROM ayah GROUP BY page")
+    fun observePageJuz(): Flow<List<PageJuz>>
+
     @Query(
         """
         SELECT
@@ -72,3 +76,5 @@ interface QuranDao {
         markDownloaded(surahNumber, nameArabic)
     }
 }
+
+data class PageJuz(val page: Int, val juz: Int)

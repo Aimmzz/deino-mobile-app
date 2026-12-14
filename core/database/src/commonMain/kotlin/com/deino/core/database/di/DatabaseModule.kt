@@ -11,4 +11,5 @@ val databaseModule = module {
     includes(platformDatabaseModule)
     single { get<DeinoDatabase>().quranDao() }
     single { get<DeinoDatabase>().bookmarkDao() }
+    single { get<DeinoDatabase>().tilawahDao() }
 }

@@ -7,6 +7,7 @@ import com.deino.core.quran.domain.reading.BookmarkRepository
 import com.deino.core.quran.domain.reading.LastReadRepository
 import com.deino.core.quran.domain.reading.QuranReadingRepository
 import com.deino.core.quran.domain.reading.TafsirRepository
+import com.deino.core.quran.domain.tilawah.TilawahRepository
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -22,4 +23,5 @@ val quranModule = module {
     single { BookmarkRepository(dao = get()) }
     single { TafsirRepository(api = get()) }
     single { LastReadRepository(settings = get(), dao = get()) }
+    single { TilawahRepository(dao = get(), quranDao = get(), settings = get()) }
 }

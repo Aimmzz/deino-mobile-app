@@ -1,0 +1,35 @@
+plugins {
+    alias(libs.plugins.deino.kmp.compose)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+kotlin {
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "ComposeApp"
+            isStatic = true
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.common)
+            implementation(projects.core.designsystem)
+            implementation(projects.core.network)
+            implementation(projects.core.database)
+            implementation(projects.core.datastore)
+            implementation(projects.core.platform)
+            implementation(projects.core.quran)
+            implementation(projects.feature.home)
+            implementation(projects.feature.quran)
+
+            implementation(libs.androidx.navigation.compose)
+            implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.androidx.lifecycle.viewmodel.compose)
+            api(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.kermit)
+        }
+    }
+}

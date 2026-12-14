@@ -1,0 +1,17 @@
+package com.deino.core.quran.di
+
+import com.deino.core.quran.data.download.QuranDownloader
+import com.deino.core.quran.data.remote.QuranApi
+import com.deino.core.quran.domain.QuranDownloadRepository
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+/** Menyediakan QuranDownloadScheduler per platform. */
+internal expect val platformQuranModule: Module
+
+val quranModule = module {
+    includes(platformQuranModule)
+    single { QuranApi(get()) }
+    single { QuranDownloader(api = get(), dao = get()) }
+    single { QuranDownloadRepository(dao = get(), downloader = get(), connectivity = get(), scheduler = get()) }
+}

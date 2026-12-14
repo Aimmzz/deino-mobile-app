@@ -95,6 +95,38 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.PRAYER_REMINDERS] = prayers }
     }
 
+    /** Pengingat tilawah harian, dalam menit sejak tengah malam; null bila mati. */
+    val tilawahReminderMinute: Flow<Int?> = dataStore.data.map { it[Keys.TILAWAH_REMINDER_MINUTE] }
+
+    suspend fun setTilawahReminderMinute(minute: Int?) {
+        dataStore.edit { prefs ->
+            minute?.let { prefs[Keys.TILAWAH_REMINDER_MINUTE] = it } ?: prefs.remove(Keys.TILAWAH_REMINDER_MINUTE)
+        }
+    }
+
+    /** Nama panggilan pengguna; null bila belum diisi. */
+    val userName: Flow<String?> = dataStore.data.map { it[Keys.USER_NAME] }
+
+    suspend fun setUserName(name: String) {
+        dataStore.edit { prefs ->
+            name.trim().takeIf { it.isNotEmpty() }?.let { prefs[Keys.USER_NAME] = it } ?: prefs.remove(Keys.USER_NAME)
+        }
+    }
+
+    /**
+     * Hapus data pribadi: nama, lokasi, pengingat, posisi baca, dan target tilawah.
+     * Tema, mode baca, ukuran huruf, dan status unduhan Al-Qur'an tetap.
+     */
+    suspend fun clearUserData() {
+        dataStore.edit { prefs ->
+            listOf(
+                Keys.LAST_READ_SURAH, Keys.LAST_READ_AYAH, Keys.LAST_READ_AT, Keys.KHATAM_START_EPOCH_DAY,
+                Keys.WEEKLY_PAGE_TARGET, Keys.PRAYER_LOCATION_ID, Keys.PRAYER_LOCATION_NAME, Keys.PRAYER_LOCATION_PROVINCE,
+                Keys.PRAYER_REMINDERS, Keys.TILAWAH_REMINDER_MINUTE, Keys.USER_NAME,
+            ).forEach { prefs.remove(it) }
+        }
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[Keys.THEME_MODE] = mode.name }
     }
@@ -113,6 +145,8 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         val PRAYER_LOCATION_NAME = stringPreferencesKey("prayer_location_name")
         val PRAYER_LOCATION_PROVINCE = stringPreferencesKey("prayer_location_province")
         val PRAYER_REMINDERS = stringSetPreferencesKey("prayer_reminders")
+        val TILAWAH_REMINDER_MINUTE = intPreferencesKey("tilawah_reminder_minute")
+        val USER_NAME = stringPreferencesKey("user_name")
     }
 }
 

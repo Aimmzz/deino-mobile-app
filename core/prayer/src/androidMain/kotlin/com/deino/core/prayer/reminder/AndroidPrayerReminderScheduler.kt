@@ -7,26 +7,25 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import com.deino.core.prayer.domain.Prayer
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 
 /**
- * Satu alarm untuk tiap sholat: hanya kemunculan berikutnya yang dijadwalkan,
+ * Satu alarm untuk tiap slot (lima sholat dan tilawah): hanya kemunculan berikutnya yang dijadwalkan,
  * lalu saat alarm berbunyi [PrayerAlarmReceiver] menjadwalkan yang berikutnya lagi.
  */
 internal class AndroidPrayerReminderScheduler(private val context: Context) : PrayerReminderScheduler {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
-    override suspend fun replaceAll(reminders: List<PrayerReminder>) {
-        val next = reminders.groupBy { it.prayer }.mapValues { (_, list) -> list.minBy { it.at } }
+    override suspend fun replaceAll(reminders: List<Reminder>) {
+        val next = reminders.groupBy { it.slot }.mapValues { (_, list) -> list.minBy { it.at } }
         val exact = canScheduleExact()
-        Prayer.entries.forEach { prayer ->
-            val reminder = next[prayer]
-            val intent = PrayerAlarmReceiver.alarmIntent(context, prayer, reminder)
+        (0 until REMINDER_SLOTS).forEach { slot ->
+            val reminder = next[slot]
+            val intent = PrayerAlarmReceiver.alarmIntent(context, slot, reminder)
             val pending = PendingIntent.getBroadcast(
                 context,
-                prayer.ordinal,
+                slot,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )

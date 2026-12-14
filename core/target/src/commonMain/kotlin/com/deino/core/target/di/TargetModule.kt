@@ -1,6 +1,7 @@
 package com.deino.core.target.di
 
 import com.deino.core.target.domain.TargetRepository
+import com.deino.core.target.domain.UserDataRepository
 import org.koin.dsl.module
 
 val targetModule = module {
@@ -13,4 +14,5 @@ val targetModule = module {
             prayers = get(),
         )
     }
+    single { UserDataRepository(dao = get(), settings = get()) }
 }

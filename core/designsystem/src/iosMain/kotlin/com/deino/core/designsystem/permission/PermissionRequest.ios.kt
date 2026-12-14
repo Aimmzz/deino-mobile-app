@@ -1,4 +1,4 @@
-package com.deino.feature.prayer.permission
+package com.deino.core.designsystem.permission
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

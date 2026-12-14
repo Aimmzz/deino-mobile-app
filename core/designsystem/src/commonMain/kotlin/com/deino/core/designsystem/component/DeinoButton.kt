@@ -35,6 +35,9 @@ enum class DeinoButtonStyle {
 
     /** Putih bergaris tepi dengan label hijau, untuk aksi kedua. */
     Outline,
+
+    /** Merah, untuk aksi yang menghapus data. */
+    Danger,
 }
 
 /**
@@ -54,6 +57,7 @@ fun DeinoButton(
         DeinoButtonStyle.Primary -> Triple(colors.primary, colors.onPrimary, DeinoTheme.colors.primaryShadow)
         DeinoButtonStyle.Secondary -> Triple(colors.secondary, colors.onSecondary, DeinoTheme.colors.secondaryShadow)
         DeinoButtonStyle.Outline -> Triple(colors.surfaceContainer, colors.primary, DeinoTheme.colors.outlineShadow)
+        DeinoButtonStyle.Danger -> Triple(colors.error, colors.onError, colors.error.copy(red = colors.error.red * 0.7f, green = colors.error.green * 0.7f, blue = colors.error.blue * 0.7f))
     }
     val border = if (style == DeinoButtonStyle.Outline) BorderStroke(1.dp, colors.outlineVariant) else null
     val faceColor = if (enabled) face else colors.surfaceContainerHigh

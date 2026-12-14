@@ -7,10 +7,26 @@ import kotlinx.datetime.LocalDateTime
 /** Satu pengingat waktu sholat. */
 data class PrayerReminder(val prayer: Prayer, val at: LocalDateTime, val locationName: String)
 
+/**
+ * Satu notifikasi terjadwal. [slot] memisahkan jenis pengingat: 0 sampai 4 untuk sholat (urutan [Prayer]),
+ * [TILAWAH_SLOT] untuk pengingat tilawah harian.
+ */
+data class Reminder(val slot: Int, val title: String, val body: String, val at: LocalDateTime)
+
+const val TILAWAH_SLOT = 5
+const val REMINDER_SLOTS = 6
+
+internal fun PrayerReminder.toReminder(): Reminder = Reminder(
+    slot = prayer.ordinal,
+    title = "Waktunya sholat ${prayer.label}",
+    body = "${at.hour.toString().padStart(2, '0')}:${at.minute.toString().padStart(2, '0')} · $locationName",
+    at = at,
+)
+
 /** Penjadwal notifikasi milik platform (AlarmManager di Android, UNUserNotificationCenter di iOS). */
 interface PrayerReminderScheduler {
     /** Ganti semua pengingat yang terjadwal dengan [reminders] (urut waktu). */
-    suspend fun replaceAll(reminders: List<PrayerReminder>)
+    suspend fun replaceAll(reminders: List<Reminder>)
 
     /** Android 12+ butuh izin "Alarm & pengingat" agar notifikasi tepat waktu. */
     fun canScheduleExact(): Boolean

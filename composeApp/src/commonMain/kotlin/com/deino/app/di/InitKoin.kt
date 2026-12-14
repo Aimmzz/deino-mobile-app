@@ -13,6 +13,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import com.deino.feature.home.di.homeModule
 import com.deino.feature.prayer.di.prayerFeatureModule
+import com.deino.feature.profile.di.profileFeatureModule
 import com.deino.feature.target.di.targetFeatureModule
 import com.deino.feature.quran.di.quranFeatureModule
 import org.koin.core.context.startKoin
@@ -32,6 +33,7 @@ val appModules = listOf(
     quranFeatureModule,
     prayerFeatureModule,
     targetFeatureModule,
+    profileFeatureModule,
     module { viewModelOf(::AppViewModel) },
 )
 

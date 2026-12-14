@@ -68,7 +68,13 @@ data class TargetSummary(
     val targets: List<ActiveTarget>,
     val badges: List<Badge>,
     val xp: Int,
+    /** XP dari ibadah Senin sampai hari ini. */
+    val weekXp: Int,
+    /** Juz yang selesai pada khatam yang sedang berjalan. */
+    val khatamJuzDone: Int,
 ) {
+    val level: Level get() = Level.of(xp)
+
     val earnedBadges: Int get() = badges.count { it.earned }
 }
 
@@ -91,5 +97,21 @@ object XpRules {
         IbadahKind.Dhuha -> DHUHA
         IbadahKind.Puasa -> PUASA
         IbadahKind.DzikirPagi -> DZIKIR
+    }
+}
+
+/** Level dari total XP, dengan julukan. */
+data class Level(val number: Int, val title: String, val minXp: Int, val nextXp: Int?) {
+    companion object {
+        private val THRESHOLDS = listOf(0, 100, 250, 500, 1_000, 2_000, 3_500, 5_500, 8_000, 12_000)
+        private val TITLES = listOf(
+            "Pemula", "Santri Baru", "Rajin Sholat", "Penjaga Subuh", "Sahabat Al-Qur'an",
+            "Ahli Dhuha", "Pejuang Istiqomah", "Penjaga Waktu", "Teladan", "Bintang Deino",
+        )
+
+        fun of(xp: Int): Level {
+            val index = THRESHOLDS.indexOfLast { xp >= it }.coerceAtLeast(0)
+            return Level(index + 1, TITLES[index], THRESHOLDS[index], THRESHOLDS.getOrNull(index + 1))
+        }
     }
 }

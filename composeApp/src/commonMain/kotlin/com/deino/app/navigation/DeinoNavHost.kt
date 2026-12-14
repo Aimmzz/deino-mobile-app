@@ -19,6 +19,7 @@ import com.deino.feature.prayer.navigation.PrayerLocationDestination
 import com.deino.feature.prayer.navigation.prayerLocationScreen
 import com.deino.feature.prayer.navigation.prayerScreen
 import com.deino.feature.quran.navigation.BookmarkDestination
+import com.deino.feature.profile.navigation.profileScreen
 import com.deino.feature.target.navigation.targetScreen
 import com.deino.feature.quran.navigation.QuranDownloadDestination
 import com.deino.feature.quran.navigation.ReaderDestination
@@ -64,9 +65,9 @@ private fun DeinoNavGraph(navController: NavHostController, startDestination: An
         )
         prayerLocationScreen(onBack = navController::popBackStack, onSaved = navController::popBackStack)
         targetScreen()
-        composable<ProfileDestination> {
-            ComingSoonScreen("Profil", "Pengaturan akun dan aplikasi sedang disiapkan.")
-        }
+        profileScreen(
+            onOpenLocation = { navController.navigate(PrayerLocationDestination) { launchSingleTop = true } },
+        )
         homeScreen(
             onOpenQuranDownload = { navController.navigate(QuranDownloadDestination) { launchSingleTop = true } },
             onOpenQuran = { navController.navigate(SurahListDestination) { launchSingleTop = true } },

@@ -22,6 +22,8 @@ internal data class TargetInputs(
     val distinctPagesEver: Int,
     /** Jumlah catatan halaman semua hari, untuk XP. */
     val tilawahPagesTotal: Int,
+    /** Halaman per hari (epochDay), untuk XP minggu ini. */
+    val tilawahPagesByDay: Map<Long, Int> = emptyMap(),
 )
 
 internal data class StoredTarget(val id: Long, val kind: TargetKind, val goal: Int, val startEpochDay: Long)
@@ -38,6 +40,8 @@ internal fun buildTargetSummary(input: TargetInputs): TargetSummary {
         targets = input.targets.map { it.toActive(input) },
         badges = badges(input, fullDays),
         xp = xp(input),
+        weekXp = weekXp(input),
+        khatamJuzDone = input.khatamJuzDone,
     )
 }
 
@@ -74,6 +78,15 @@ private fun xp(input: TargetInputs): Int =
     input.prayers.values.sumOf { it.size } * XpRules.PRAYER +
         input.ibadah.entries.sumOf { (kind, days) -> days.size * XpRules.of(kind) } +
         input.tilawahPagesTotal * XpRules.TILAWAH_PAGE
+
+private fun weekXp(input: TargetInputs): Int {
+    val today = input.today.toEpochDays()
+    val monday = today - (input.today.dayOfWeek.isoDayNumber - 1)
+    fun inWeek(day: Long) = day in monday..today
+    return input.prayers.filterKeys(::inWeek).values.sumOf { it.size } * XpRules.PRAYER +
+        input.ibadah.entries.sumOf { (kind, days) -> days.count(::inWeek) * XpRules.of(kind) } +
+        input.tilawahPagesByDay.filterKeys(::inWeek).values.sum() * XpRules.TILAWAH_PAGE
+}
 
 private fun StoredTarget.toActive(input: TargetInputs): ActiveTarget {
     val today = input.today

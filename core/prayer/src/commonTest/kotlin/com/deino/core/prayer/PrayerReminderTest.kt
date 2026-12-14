@@ -58,3 +58,18 @@ class PrayerReminderTest {
         )
     }
 }
+
+class TilawahReminderTest {
+    @Test
+    fun dailyTilawahRemindersSkipTodayWhenTheTimeHasPassed() {
+        val today = kotlinx.datetime.LocalDate(2026, 12, 14)
+        val days = listOf(today, kotlinx.datetime.LocalDate(2026, 12, 15))
+        val reminders = com.deino.core.prayer.reminder.tilawahReminders(
+            now = LocalDateTime(today, LocalTime(6, 0)),
+            days = days,
+            minuteOfDay = 5 * 60 + 30,
+        )
+        assertEquals(listOf(LocalDateTime(days[1], LocalTime(5, 30))), reminders.map { it.at })
+        assertEquals(com.deino.core.prayer.reminder.TILAWAH_SLOT, reminders.single().slot)
+    }
+}

@@ -10,7 +10,7 @@ val prayerModule = module {
     includes(prayerPlatformModule)
     single { PrayerApi(get()) }
     single { PrayerRepository(api = get(), dao = get(), settings = get()) }
-    single { PrayerReminderSync(repository = get(), scheduler = get()) }
+    single { PrayerReminderSync(repository = get(), settings = get(), scheduler = get()) }
 }
 
 /** Penjadwal pengingat milik platform. */

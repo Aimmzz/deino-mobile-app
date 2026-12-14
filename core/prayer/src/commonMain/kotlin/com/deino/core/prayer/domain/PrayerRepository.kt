@@ -59,6 +59,11 @@ class PrayerRepository internal constructor(
         names.mapNotNull { name -> Prayer.entries.firstOrNull { it.name == name } }.toSet()
     }
 
+    /** Nyalakan atau matikan pengingat semua sholat sekaligus. */
+    suspend fun setAllReminders(enabled: Boolean) {
+        settings.setPrayerReminders(if (enabled) Prayer.entries.map { it.name }.toSet() else emptySet())
+    }
+
     suspend fun setReminder(prayer: Prayer, enabled: Boolean) {
         val current = reminders.first()
         settings.setPrayerReminders((if (enabled) current + prayer else current - prayer).map { it.name }.toSet())

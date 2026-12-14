@@ -11,6 +11,7 @@ import com.deino.core.database.dao.IbadahDao
 import com.deino.core.database.dao.PrayerDao
 import com.deino.core.database.dao.QuranDao
 import com.deino.core.database.dao.TilawahDao
+import com.deino.core.database.dao.UserDataDao
 import com.deino.core.database.entity.AyahEntity
 import com.deino.core.database.entity.BookmarkEntity
 import com.deino.core.database.entity.BookmarkLabelEntity
@@ -52,6 +53,8 @@ abstract class DeinoDatabase : RoomDatabase() {
     abstract fun prayerDao(): PrayerDao
 
     abstract fun ibadahDao(): IbadahDao
+
+    abstract fun userDataDao(): UserDataDao
 
     companion object {
         const val NAME = "deino.db"

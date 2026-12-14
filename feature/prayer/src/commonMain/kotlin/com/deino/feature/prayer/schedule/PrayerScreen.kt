@@ -56,8 +56,8 @@ import com.deino.core.designsystem.component.MascotPose
 import com.deino.core.designsystem.icon.DeinoIcons
 import com.deino.core.designsystem.theme.DeinoTheme
 import com.deino.core.prayer.domain.Prayer
-import com.deino.feature.prayer.permission.AppPermission
-import com.deino.feature.prayer.permission.rememberPermissionRequest
+import com.deino.core.designsystem.permission.AppPermission
+import com.deino.core.designsystem.permission.rememberPermissionRequest
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.PI
 import kotlin.math.sin

@@ -38,8 +38,8 @@ import com.deino.core.datastore.PrayerLocation
 import com.deino.core.designsystem.component.DeinoButton
 import com.deino.core.designsystem.component.DeinoButtonStyle
 import com.deino.core.designsystem.icon.DeinoIcons
-import com.deino.feature.prayer.permission.AppPermission
-import com.deino.feature.prayer.permission.rememberPermissionRequest
+import com.deino.core.designsystem.permission.AppPermission
+import com.deino.core.designsystem.permission.rememberPermissionRequest
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable

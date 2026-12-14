@@ -59,9 +59,9 @@ class TargetRepository internal constructor(
         ibadahByKind,
         ibadahDao.observeTargets(),
         combine(tilawah.summary, tilawahDao.observeDistinctPageCount(), tilawahDao.observePagesPerDay()) { s, distinct, perDay ->
-            Triple(s.khatam.juz.count { it == JuzStatus.Done }, distinct, perDay.sumOf { it.pages })
+            TilawahNumbers(s.khatam.juz.count { it == JuzStatus.Done }, distinct, perDay.associate { it.epochDay to it.pages })
         },
-    ) { today, prayers, ibadah, targets, (juzDone, distinct, pagesTotal) ->
+    ) { today, prayers, ibadah, targets, tilawahNumbers ->
         buildTargetSummary(
             TargetInputs(
                 today = today,
@@ -71,9 +71,10 @@ class TargetRepository internal constructor(
                     TargetKind.entries.firstOrNull { it.name == entity.kind }
                         ?.let { StoredTarget(entity.id, it, entity.goal, entity.startEpochDay) }
                 },
-                khatamJuzDone = juzDone,
-                distinctPagesEver = distinct,
-                tilawahPagesTotal = pagesTotal,
+                khatamJuzDone = tilawahNumbers.juzDone,
+                distinctPagesEver = tilawahNumbers.distinctPages,
+                tilawahPagesTotal = tilawahNumbers.pagesByDay.values.sum(),
+                tilawahPagesByDay = tilawahNumbers.pagesByDay,
             ),
         )
     }
@@ -124,6 +125,8 @@ class TargetRepository internal constructor(
     suspend fun deleteTarget(id: Long) {
         ibadahDao.deleteTarget(id)
     }
+
+    private data class TilawahNumbers(val juzDone: Int, val distinctPages: Int, val pagesByDay: Map<Long, Int>)
 
     private companion object {
         const val MINUTE_MS = 60_000L

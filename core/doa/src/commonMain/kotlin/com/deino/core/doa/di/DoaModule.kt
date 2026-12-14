@@ -6,5 +6,5 @@ import org.koin.dsl.module
 
 val doaModule = module {
     single { DoaApi(client = get()) }
-    single { DoaRepository(api = get(), dao = get(), quranDao = get()) }
+    single { DoaRepository(api = get(), dao = get()) }
 }

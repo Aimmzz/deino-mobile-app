@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
@@ -107,6 +108,14 @@ class TargetRepository internal constructor(
                 ibadahDao.deleteLog(day, kind.name)
             }
         }
+    }
+
+    /** Catat satu ibadah hari ini, misalnya setelah dzikir pagi selesai. Mengembalikan true bila baru tercatat. */
+    suspend fun logToday(kind: IbadahKind): Boolean {
+        val day = today().toEpochDays()
+        val already = ibadahDao.observeLogs().first().any { it.epochDay == day && it.kind == kind.name }
+        if (!already) ibadahDao.insertLog(IbadahLogEntity(day, kind.name, clock.now().toEpochMilliseconds()))
+        return !already
     }
 
     /** Satu target aktif untuk tiap jenis: target baru menggantikan yang lama. */

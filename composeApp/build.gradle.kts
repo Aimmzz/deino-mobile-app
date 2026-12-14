@@ -29,6 +29,8 @@ kotlin {
             implementation(projects.feature.profile)
             implementation(projects.feature.doa)
             implementation(projects.feature.qibla)
+            implementation(projects.feature.fasting)
+            implementation(projects.feature.learn)
             implementation(projects.core.doa)
 
             implementation(libs.androidx.navigation.compose)

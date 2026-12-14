@@ -7,6 +7,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.doa)
             implementation(projects.core.platform)
+            implementation(projects.core.target)
         }
     }
 }

@@ -14,6 +14,8 @@ fun NavGraphBuilder.homeScreen(
     onContinueReading: (surah: Int, ayah: Int) -> Unit,
     onOpenDoa: () -> Unit,
     onOpenQibla: () -> Unit,
+    onOpenFasting: () -> Unit,
+    onOpenLearn: () -> Unit,
 ) {
     composable<HomeDestination> {
         HomeRoute(
@@ -22,6 +24,8 @@ fun NavGraphBuilder.homeScreen(
             onContinueReading = onContinueReading,
             onOpenDoa = onOpenDoa,
             onOpenQibla = onOpenQibla,
+            onOpenFasting = onOpenFasting,
+            onOpenLearn = onOpenLearn,
         )
     }
 }

@@ -9,6 +9,6 @@ import org.koin.dsl.module
 
 val doaFeatureModule = module {
     viewModelOf(::DoaListViewModel)
-    viewModelOf(::DzikirViewModel)
+    viewModel { params -> DzikirViewModel(set = params.get(), targets = get()) }
     viewModel { params -> DoaDetailViewModel(doaId = params.get(), repository = get(), sharer = get()) }
 }

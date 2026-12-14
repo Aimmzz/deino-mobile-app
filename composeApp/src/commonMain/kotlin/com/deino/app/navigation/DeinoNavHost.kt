@@ -17,7 +17,13 @@ import com.deino.feature.doa.navigation.DoaDetailDestination
 import com.deino.feature.doa.navigation.DoaListDestination
 import com.deino.feature.doa.navigation.DzikirDestination
 import com.deino.feature.doa.navigation.doaScreens
+import com.deino.feature.fasting.navigation.FastingDestination
+import com.deino.feature.fasting.navigation.fastingScreen
 import com.deino.feature.home.navigation.HomeDestination
+import com.deino.feature.learn.navigation.LearnDestination
+import com.deino.feature.learn.navigation.LearnTopicDestination
+import com.deino.feature.learn.navigation.LessonDestination
+import com.deino.feature.learn.navigation.learnScreens
 import com.deino.feature.home.navigation.homeScreen
 import com.deino.feature.prayer.navigation.PrayerLocationDestination
 import com.deino.feature.qibla.navigation.QiblaDestination
@@ -80,11 +86,26 @@ private fun DeinoNavGraph(navController: NavHostController, startDestination: An
             onContinueReading = navController::openReader,
             onOpenDoa = { navController.navigate(DoaListDestination) { launchSingleTop = true } },
             onOpenQibla = { navController.navigate(QiblaDestination) { launchSingleTop = true } },
+            onOpenFasting = { navController.navigate(FastingDestination) { launchSingleTop = true } },
+            onOpenLearn = { navController.navigate(LearnDestination) { launchSingleTop = true } },
+        )
+        fastingScreen(
+            onBack = { navController.popBackStack() },
+            onChooseLocation = { navController.navigate(PrayerLocationDestination) { launchSingleTop = true } },
+        )
+        learnScreens(
+            onBack = { navController.popBackStack() },
+            onOpenTopic = { id -> navController.navigate(LearnTopicDestination(id)) },
+            onOpenLesson = { id -> navController.navigate(LessonDestination(id)) },
+            // Pelajaran berikutnya menggantikan yang sekarang agar tombol kembali langsung ke daftar.
+            onNextLesson = { id ->
+                navController.navigate(LessonDestination(id)) { popUpTo<LessonDestination> { inclusive = true } }
+            },
         )
         doaScreens(
             onBack = { navController.popBackStack() },
             onOpenDoa = { id -> navController.navigate(DoaDetailDestination(id)) },
-            onStartDzikir = { navController.navigate(DzikirDestination) { launchSingleTop = true } },
+            onStartDzikir = { set -> navController.navigate(DzikirDestination(set.name)) { launchSingleTop = true } },
         )
         qiblaScreen(
             onBack = { navController.popBackStack() },

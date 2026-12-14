@@ -123,6 +123,16 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /** Id pelajaran edukasi yang sudah selesai dibaca. */
+    val completedLessons: Flow<Set<String>> = dataStore.data.map { it[Keys.COMPLETED_LESSONS].orEmpty() }
+
+    suspend fun setLessonCompleted(id: String, completed: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.COMPLETED_LESSONS].orEmpty()
+            prefs[Keys.COMPLETED_LESSONS] = if (completed) current + id else current - id
+        }
+    }
+
     /** Nama panggilan pengguna; null bila belum diisi. */
     val userName: Flow<String?> = dataStore.data.map { it[Keys.USER_NAME] }
 
@@ -141,7 +151,7 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
             listOf(
                 Keys.LAST_READ_SURAH, Keys.LAST_READ_AYAH, Keys.LAST_READ_AT, Keys.KHATAM_START_EPOCH_DAY,
                 Keys.WEEKLY_PAGE_TARGET, Keys.PRAYER_LOCATION_ID, Keys.PRAYER_LOCATION_NAME, Keys.PRAYER_LOCATION_PROVINCE,
-                Keys.PRAYER_REMINDERS, Keys.TILAWAH_REMINDER_MINUTE, Keys.USER_NAME, Keys.LAST_LATITUDE, Keys.LAST_LONGITUDE, Keys.LAST_COORDINATES_SOURCE,
+                Keys.PRAYER_REMINDERS, Keys.TILAWAH_REMINDER_MINUTE, Keys.USER_NAME, Keys.LAST_LATITUDE, Keys.LAST_LONGITUDE, Keys.LAST_COORDINATES_SOURCE, Keys.COMPLETED_LESSONS,
             ).forEach { prefs.remove(it) }
         }
     }
@@ -169,6 +179,7 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         val LAST_LATITUDE = doublePreferencesKey("last_latitude")
         val LAST_LONGITUDE = doublePreferencesKey("last_longitude")
         val LAST_COORDINATES_SOURCE = stringPreferencesKey("last_coordinates_source")
+        val COMPLETED_LESSONS = stringSetPreferencesKey("completed_lessons")
     }
 }
 

@@ -2,6 +2,7 @@ package com.deino.feature.doa.list
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,13 +46,14 @@ import com.deino.core.designsystem.icon.DeinoIcons
 import com.deino.core.doa.domain.Doa
 import com.deino.core.doa.domain.DoaCategory
 import com.deino.core.doa.domain.DoaSyncState
+import com.deino.core.doa.domain.DzikirSet
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun DoaListRoute(
     onBack: () -> Unit,
     onOpenDoa: (Int) -> Unit,
-    onStartDzikir: () -> Unit,
+    onStartDzikir: (DzikirSet) -> Unit,
     viewModel: DoaListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -76,7 +78,7 @@ internal fun DoaListScreen(
     onFilter: (DoaFilter) -> Unit,
     onOpenDoa: (Int) -> Unit,
     onToggleFavorite: (Doa) -> Unit,
-    onStartDzikir: () -> Unit,
+    onStartDzikir: (DzikirSet) -> Unit,
     onRetry: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -115,7 +117,7 @@ internal fun DoaListScreen(
                 }
             }
             if (state.query.isBlank() && state.filter == DoaFilter.All) {
-                item { DzikirCard(onStart = onStartDzikir) }
+                item { DzikirCard(suggested = state.suggestedDzikir, onStart = onStartDzikir) }
             }
             when {
                 state.isEmptyStore -> item { EmptyStore(state.sync, onRetry) }
@@ -165,7 +167,7 @@ private fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DzikirCard(onStart: () -> Unit) {
+private fun DzikirCard(suggested: DzikirSet, onStart: (DzikirSet) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
@@ -178,15 +180,31 @@ private fun DzikirCard(onStart: () -> Unit) {
                     Icon(DeinoIcons.Tasbih, contentDescription = null, tint = colors.primary)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("Dzikir setelah sholat", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                    Text(suggested.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                     Text(
-                        "7 bacaan, sekitar 4 menit",
+                        "${suggested.items.size} bacaan dengan penghitung",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onPrimaryContainer,
                     )
                 }
             }
-            DeinoButton(text = "Mulai dzikir", onClick = onStart, modifier = Modifier.fillMaxWidth())
+            DeinoButton(text = "Mulai dzikir", onClick = { onStart(suggested) }, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DzikirSet.entries.filter { it != suggested }.forEach { other ->
+                    Text(
+                        other.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.primary,
+                        modifier = Modifier
+                            .weight(1f)
+                            .background(colors.surfaceContainerLowest, MaterialTheme.shapes.medium)
+                            .clickable { onStart(other) }
+                            .padding(vertical = 10.dp),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
         }
     }
 }

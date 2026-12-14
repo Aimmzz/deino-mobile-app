@@ -40,12 +40,40 @@ sealed interface DoaSyncState {
 
 /** Satu bacaan dzikir dengan jumlah ulangannya. */
 data class DzikirItem(
+    val title: String,
     val arabic: String,
-    /** Null bila tidak ada transliterasi (misalnya ayat Al-Qur'an dari database). */
-    val latin: String?,
+    val latin: String,
     val translation: String,
-    /** Ringkasan arti untuk kartu penghitung, contoh "Maha Suci Allah". */
-    val shortMeaning: String,
-    val count: Int,
+    /** Keterangan dari sumber, contoh "Dibaca 3x" atau "Dibaca 1x setelah salam dari shalat Shubuh". */
+    val note: String,
+    /** Keutamaan (fawaid); bisa kosong. */
+    val virtue: String,
     val source: String,
-)
+    val count: Int,
+) {
+    /** True bila [note] memuat keterangan selain jumlah ulangan. */
+    val hasExtraNote: Boolean get() = !note.trim().matches(Regex("Dibaca \\d+x"))
+}
+
+enum class DzikirSet(val title: String, val shortTitle: String) {
+    Morning("Dzikir pagi", "Pagi"),
+    Evening("Dzikir petang", "Petang"),
+    AfterPrayer("Dzikir setelah sholat", "Setelah sholat"),
+    ;
+
+    val items: List<DzikirItem>
+        get() = when (this) {
+            Morning -> DzikirData.morning
+            Evening -> DzikirData.evening
+            AfterPrayer -> DzikirData.afterPrayer
+        }
+
+    companion object {
+        /** Dzikir pagi selepas Subuh sampai sebelum Dzuhur, petang selepas Ashar sampai Maghrib. */
+        fun suggestedAt(hour: Int): DzikirSet = when (hour) {
+            in 3..10 -> Morning
+            in 15..18 -> Evening
+            else -> AfterPrayer
+        }
+    }
+}

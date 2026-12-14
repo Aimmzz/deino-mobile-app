@@ -3,7 +3,6 @@ package com.deino.core.doa.domain
 import co.touchlab.kermit.Logger
 import com.deino.core.common.result.AppResult
 import com.deino.core.database.dao.DoaDao
-import com.deino.core.database.dao.QuranDao
 import com.deino.core.database.entity.DoaEntity
 import com.deino.core.database.entity.DoaFavoriteEntity
 import com.deino.core.doa.data.DoaApi
@@ -19,7 +18,6 @@ import kotlin.time.Clock
 class DoaRepository internal constructor(
     private val api: DoaApi,
     private val dao: DoaDao,
-    private val quranDao: QuranDao,
     private val clock: Clock = Clock.System,
 ) {
     private val mutex = Mutex()
@@ -63,20 +61,6 @@ class DoaRepository internal constructor(
         }
     }
 
-    /** Rangkaian dzikir setelah sholat; Ayat Kursi ikut bila Al-Qur'an sudah diunduh. */
-    suspend fun afterPrayerDzikir(): List<DzikirItem> {
-        val ayatKursi = quranDao.getAyah(AfterPrayerDzikir.AYAT_KURSI_SURAH, AfterPrayerDzikir.AYAT_KURSI_AYAH)?.let {
-            DzikirItem(
-                arabic = it.textArabic,
-                latin = null,
-                translation = it.translation,
-                shortMeaning = "Ayat Kursi",
-                count = 1,
-                source = AfterPrayerDzikir.AYAT_KURSI_SOURCE,
-            )
-        }
-        return AfterPrayerDzikir.beforeAyatKursi + listOfNotNull(ayatKursi)
-    }
 }
 
 private fun DoaEntity.toDoa(isFavorite: Boolean) = Doa(id, group, name, arabic, latin, translation, about, isFavorite)

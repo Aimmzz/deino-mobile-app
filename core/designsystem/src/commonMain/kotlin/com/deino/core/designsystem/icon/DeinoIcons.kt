@@ -199,6 +199,16 @@ object DeinoIcons {
         )
     }
 
+    /** Mangkuk, untuk menu makan. */
+    val Bowl: ImageVector by lazy {
+        strokeIcon("Bowl", "M3 11H21C21 16 17 20 12 20C7 20 3 16 3 11Z", "M8 7C8 5.5 9 5 9 4M12 7C12 5.5 13 5 13 4M16 7C16 5.5 17 5 17 4")
+    }
+
+    /** Topi toga, untuk edukasi. */
+    val School: ImageVector by lazy {
+        strokeIcon("School", "M2 9L12 4L22 9L12 14L2 9Z", "M6 11V16C6 16 8.5 18.5 12 18.5C15.5 18.5 18 16 18 16V11", "M22 9V14")
+    }
+
     /** Kompas, untuk arah kiblat. */
     val Compass: ImageVector by lazy {
         strokeIcon(

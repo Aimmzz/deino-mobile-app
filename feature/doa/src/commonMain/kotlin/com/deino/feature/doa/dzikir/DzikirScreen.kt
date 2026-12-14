@@ -52,10 +52,16 @@ import com.deino.core.designsystem.component.MascotPose
 import com.deino.core.designsystem.icon.DeinoIcons
 import com.deino.core.designsystem.theme.DeinoTheme
 import com.deino.core.doa.domain.DzikirItem
+import com.deino.core.doa.domain.DzikirSet
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
-fun DzikirRoute(onBack: () -> Unit, viewModel: DzikirViewModel = koinViewModel()) {
+fun DzikirRoute(
+    set: DzikirSet,
+    onBack: () -> Unit,
+    viewModel: DzikirViewModel = koinViewModel(key = "dzikir-${set.name}", parameters = { parametersOf(set) }),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
     DzikirScreen(
@@ -82,12 +88,12 @@ internal fun DzikirScreen(
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(DeinoIcons.ArrowLeft, contentDescription = "Kembali") }
-            Text("Dzikir setelah sholat", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(state.set.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
         }
         if (state.items.isEmpty()) return@Column
         Segments(total = state.items.size, done = if (state.finished) state.items.size else state.index)
         if (state.finished) {
-            Finished(onBack = onBack, onRestart = onRestart)
+            Finished(loggedToTarget = state.loggedToTarget, onBack = onBack, onRestart = onRestart)
             return@Column
         }
         val item = state.current ?: return@Column
@@ -153,29 +159,35 @@ private fun ReadingCard(item: DzikirItem) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val long = item.arabic.length > LONG_ARABIC
+            Text(item.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
             Text(
                 item.arabic,
                 style = if (long) DeinoTheme.textStyles.ayat.copy(fontSize = 22.sp, lineHeight = 42.sp) else DeinoTheme.textStyles.ayat.copy(fontSize = 34.sp, lineHeight = 60.sp),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            item.latin?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontStyle = if (long) FontStyle.Italic else FontStyle.Normal,
-                    color = colors.primary,
-                    textAlign = TextAlign.Center,
-                )
-            }
             Text(
-                if (long) item.translation else item.shortMeaning,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
+                item.latin,
+                style = if (long) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+                fontWeight = if (long) FontWeight.SemiBold else FontWeight.ExtraBold,
+                fontStyle = if (long) FontStyle.Italic else FontStyle.Normal,
+                color = colors.primary,
                 textAlign = TextAlign.Center,
             )
-            Text(item.source, style = MaterialTheme.typography.labelSmall, color = colors.outline, textAlign = TextAlign.Center)
+            Text(item.translation, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
+            if (item.hasExtraNote) {
+                Text(
+                    item.note,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSecondaryContainer,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.background(colors.secondaryContainer, MaterialTheme.shapes.small).padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
+            if (item.source.isNotBlank()) {
+                Text(item.source, style = MaterialTheme.typography.labelSmall, color = colors.outline, textAlign = TextAlign.Center)
+            }
         }
     }
 }
@@ -221,7 +233,7 @@ private fun Counter(count: Int, target: Int, onTap: () -> Unit) {
 }
 
 @Composable
-private fun Finished(onBack: () -> Unit, onRestart: () -> Unit) {
+private fun Finished(loggedToTarget: Boolean, onBack: () -> Unit, onRestart: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -235,6 +247,15 @@ private fun Finished(onBack: () -> Unit, onRestart: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        if (loggedToTarget) {
+            Text(
+                "Dzikir pagi hari ini sudah tercatat di tab Target.",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+            )
+        }
         Spacer(Modifier.height(8.dp))
         DeinoButton(text = "Selesai", onClick = onBack, modifier = Modifier.fillMaxWidth())
         DeinoButton(text = "Ulangi dari awal", onClick = onRestart, style = DeinoButtonStyle.Outline, modifier = Modifier.fillMaxWidth())

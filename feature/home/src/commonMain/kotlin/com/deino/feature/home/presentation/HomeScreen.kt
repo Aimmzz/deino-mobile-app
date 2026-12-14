@@ -43,10 +43,12 @@ fun HomeRoute(
     onContinueReading: (surah: Int, ayah: Int) -> Unit,
     onOpenDoa: () -> Unit,
     onOpenQibla: () -> Unit,
+    onOpenFasting: () -> Unit,
+    onOpenLearn: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeScreen(state, onOpenQuranDownload, onOpenQuran, onContinueReading, onOpenDoa, onOpenQibla)
+    HomeScreen(state, onOpenQuranDownload, onOpenQuran, onContinueReading, onOpenDoa, onOpenQibla, onOpenFasting, onOpenLearn)
 }
 
 @Composable
@@ -57,6 +59,8 @@ fun HomeScreen(
     onContinueReading: (surah: Int, ayah: Int) -> Unit,
     onOpenDoa: () -> Unit,
     onOpenQibla: () -> Unit,
+    onOpenFasting: () -> Unit,
+    onOpenLearn: () -> Unit,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(
@@ -70,6 +74,10 @@ fun HomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(DeinoTheme.spacing.md)) {
                 Shortcut(DeinoIcons.Doa, "Doa dan dzikir", onOpenDoa, Modifier.weight(1f))
                 Shortcut(DeinoIcons.Compass, "Arah kiblat", onOpenQibla, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(DeinoTheme.spacing.md)) {
+                Shortcut(DeinoIcons.Bowl, "Puasa dan menu", onOpenFasting, Modifier.weight(1f))
+                Shortcut(DeinoIcons.School, "Edukasi", onOpenLearn, Modifier.weight(1f))
             }
             val download = state.quranDownload
             if (download != null && download !is QuranDownloadState.Completed) {

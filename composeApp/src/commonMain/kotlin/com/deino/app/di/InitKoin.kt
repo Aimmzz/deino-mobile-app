@@ -15,6 +15,8 @@ import com.deino.feature.home.di.homeModule
 import com.deino.feature.prayer.di.prayerFeatureModule
 import com.deino.core.doa.di.doaModule
 import com.deino.feature.doa.di.doaFeatureModule
+import com.deino.feature.fasting.di.fastingFeatureModule
+import com.deino.feature.learn.di.learnFeatureModule
 import com.deino.feature.profile.di.profileFeatureModule
 import com.deino.feature.qibla.di.qiblaFeatureModule
 import com.deino.feature.target.di.targetFeatureModule
@@ -40,6 +42,8 @@ val appModules = listOf(
     doaModule,
     doaFeatureModule,
     qiblaFeatureModule,
+    fastingFeatureModule,
+    learnFeatureModule,
     module { viewModelOf(::AppViewModel) },
 )
 

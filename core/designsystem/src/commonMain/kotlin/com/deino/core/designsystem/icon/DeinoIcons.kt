@@ -159,6 +159,22 @@ object DeinoIcons {
         )
     }
 
+    val Moon: ImageVector by lazy { strokeIcon("Moon", "M20 14.5A8 8 0 1 1 9.5 4A6.5 6.5 0 0 0 20 14.5Z") }
+
+    val Sun: ImageVector by lazy {
+        strokeIcon(
+            "Sun",
+            "M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12Z",
+            "M12 2V4M12 20V22M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M2 12H4M20 12H22M4.9 19.1L6.3 17.7M17.7 6.3L19.1 4.9",
+        )
+    }
+
+    val Leaf: ImageVector by lazy { strokeIcon("Leaf", "M5 19C5 11 10 5 20 4C19 14 13 19 5 19Z", "M5 19L13 11") }
+
+    val Star: ImageVector by lazy {
+        filledIcon("Star", "M12 2.5L14.9 8.6L21.5 9.4L16.6 13.9L17.9 20.5L12 17.2L6.1 20.5L7.4 13.9L2.5 9.4L9.1 8.6Z")
+    }
+
     private const val BELL = "M6 16V11A6 6 0 0 1 18 11V16L20 18H4L6 16Z"
 
     private const val BOOKMARK = "M6 4.5C6 3.7 6.7 3 7.5 3L16.5 3C17.3 3 18 3.7 18 4.5L18 21L12 17L6 21L6 4.5Z"

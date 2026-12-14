@@ -28,12 +28,10 @@ import com.deino.core.designsystem.component.MascotPose
 import com.deino.core.designsystem.icon.DeinoIcons
 import com.deino.feature.home.navigation.HomeDestination
 import com.deino.feature.prayer.navigation.PrayerDestination
+import com.deino.feature.target.navigation.TargetDestination
 import com.deino.feature.quran.navigation.TilawahDestination
 import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass
-
-@Serializable
-data object TargetDestination
 
 @Serializable
 data object ProfileDestination

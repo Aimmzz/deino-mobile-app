@@ -22,6 +22,9 @@ interface TilawahDao {
     @Query("SELECT DISTINCT page FROM tilawah_log WHERE epochDay >= :fromEpochDay")
     fun observeDistinctPagesSince(fromEpochDay: Long): Flow<List<Int>>
 
+    @Query("SELECT COUNT(DISTINCT page) FROM tilawah_log")
+    fun observeDistinctPageCount(): Flow<Int>
+
     @Query("SELECT MIN(epochDay) FROM tilawah_log WHERE epochDay >= :fromEpochDay")
     fun observeFirstDaySince(fromEpochDay: Long): Flow<Long?>
 }

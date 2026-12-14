@@ -19,6 +19,7 @@ import com.deino.feature.prayer.navigation.PrayerLocationDestination
 import com.deino.feature.prayer.navigation.prayerLocationScreen
 import com.deino.feature.prayer.navigation.prayerScreen
 import com.deino.feature.quran.navigation.BookmarkDestination
+import com.deino.feature.target.navigation.targetScreen
 import com.deino.feature.quran.navigation.QuranDownloadDestination
 import com.deino.feature.quran.navigation.ReaderDestination
 import com.deino.feature.quran.navigation.SurahListDestination
@@ -62,9 +63,7 @@ private fun DeinoNavGraph(navController: NavHostController, startDestination: An
             onChangeLocation = { navController.navigate(PrayerLocationDestination) { launchSingleTop = true } },
         )
         prayerLocationScreen(onBack = navController::popBackStack, onSaved = navController::popBackStack)
-        composable<TargetDestination> {
-            ComingSoonScreen("Target", "Target ibadah, streak, dan badge sedang disiapkan.")
-        }
+        targetScreen()
         composable<ProfileDestination> {
             ComingSoonScreen("Profil", "Pengaturan akun dan aplikasi sedang disiapkan.")
         }

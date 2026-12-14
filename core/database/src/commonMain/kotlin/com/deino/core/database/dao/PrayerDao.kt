@@ -27,6 +27,9 @@ interface PrayerDao {
     @Query("SELECT prayer FROM prayer_log WHERE epochDay = :epochDay")
     fun observeLoggedPrayers(epochDay: Long): Flow<List<String>>
 
+    @Query("SELECT * FROM prayer_log ORDER BY epochDay")
+    fun observeAllLogs(): Flow<List<PrayerLogEntity>>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertLog(log: PrayerLogEntity)
 

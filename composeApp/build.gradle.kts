@@ -21,9 +21,11 @@ kotlin {
             implementation(projects.core.platform)
             implementation(projects.core.quran)
             implementation(projects.core.prayer)
+            implementation(projects.core.target)
             implementation(projects.feature.home)
             implementation(projects.feature.quran)
             implementation(projects.feature.prayer)
+            implementation(projects.feature.target)
 
             implementation(libs.androidx.navigation.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)

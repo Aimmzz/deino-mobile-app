@@ -7,12 +7,15 @@ import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.deino.core.database.dao.BookmarkDao
+import com.deino.core.database.dao.IbadahDao
 import com.deino.core.database.dao.PrayerDao
 import com.deino.core.database.dao.QuranDao
 import com.deino.core.database.dao.TilawahDao
 import com.deino.core.database.entity.AyahEntity
 import com.deino.core.database.entity.BookmarkEntity
 import com.deino.core.database.entity.BookmarkLabelEntity
+import com.deino.core.database.entity.IbadahLogEntity
+import com.deino.core.database.entity.IbadahTargetEntity
 import com.deino.core.database.entity.PrayerLogEntity
 import com.deino.core.database.entity.PrayerScheduleEntity
 import com.deino.core.database.entity.SurahEntity
@@ -23,9 +26,9 @@ import kotlinx.coroutines.IO
 @Database(
     entities = [
         SurahEntity::class, AyahEntity::class, BookmarkLabelEntity::class, BookmarkEntity::class, TilawahLogEntity::class,
-        PrayerScheduleEntity::class, PrayerLogEntity::class,
+        PrayerScheduleEntity::class, PrayerLogEntity::class, IbadahLogEntity::class, IbadahTargetEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         // v2: tabel bookmark dan label bookmark.
@@ -34,6 +37,8 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 2, to = 3),
         // v4: cache jadwal sholat dan catatan sholat harian.
         AutoMigration(from = 3, to = 4),
+        // v5: catatan ibadah sunnah dan target ibadah.
+        AutoMigration(from = 4, to = 5),
     ],
 )
 @ConstructedBy(DeinoDatabaseConstructor::class)
@@ -45,6 +50,8 @@ abstract class DeinoDatabase : RoomDatabase() {
     abstract fun tilawahDao(): TilawahDao
 
     abstract fun prayerDao(): PrayerDao
+
+    abstract fun ibadahDao(): IbadahDao
 
     companion object {
         const val NAME = "deino.db"

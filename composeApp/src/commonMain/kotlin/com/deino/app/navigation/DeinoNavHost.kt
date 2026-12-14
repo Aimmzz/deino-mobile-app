@@ -15,6 +15,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.deino.feature.home.navigation.HomeDestination
 import com.deino.feature.home.navigation.homeScreen
+import com.deino.feature.prayer.navigation.PrayerLocationDestination
+import com.deino.feature.prayer.navigation.prayerLocationScreen
+import com.deino.feature.prayer.navigation.prayerScreen
 import com.deino.feature.quran.navigation.BookmarkDestination
 import com.deino.feature.quran.navigation.QuranDownloadDestination
 import com.deino.feature.quran.navigation.ReaderDestination
@@ -55,9 +58,10 @@ private fun DeinoNavGraph(navController: NavHostController, startDestination: An
             onOpenSurahList = { navController.navigate(SurahListDestination) { launchSingleTop = true } },
             onOpenBookmarks = { navController.navigate(BookmarkDestination) { launchSingleTop = true } },
         )
-        composable<SholatDestination> {
-            ComingSoonScreen("Jadwal Sholat", "Jadwal sholat dan pengingat adzan sedang disiapkan.")
-        }
+        prayerScreen(
+            onChangeLocation = { navController.navigate(PrayerLocationDestination) { launchSingleTop = true } },
+        )
+        prayerLocationScreen(onBack = navController::popBackStack, onSaved = navController::popBackStack)
         composable<TargetDestination> {
             ComingSoonScreen("Target", "Target ibadah, streak, dan badge sedang disiapkan.")
         }

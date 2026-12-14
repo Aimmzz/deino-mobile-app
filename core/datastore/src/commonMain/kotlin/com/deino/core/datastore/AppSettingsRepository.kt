@@ -73,6 +73,20 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.WEEKLY_PAGE_TARGET] = pages }
     }
 
+    val prayerLocation: Flow<PrayerLocation?> = dataStore.data.map { prefs ->
+        val id = prefs[Keys.PRAYER_LOCATION_ID] ?: return@map null
+        PrayerLocation(id, prefs[Keys.PRAYER_LOCATION_NAME].orEmpty(), prefs[Keys.PRAYER_LOCATION_PROVINCE])
+    }
+
+    suspend fun setPrayerLocation(location: PrayerLocation) {
+        dataStore.edit { prefs ->
+            prefs[Keys.PRAYER_LOCATION_ID] = location.id
+            prefs[Keys.PRAYER_LOCATION_NAME] = location.name
+            location.province?.let { prefs[Keys.PRAYER_LOCATION_PROVINCE] = it }
+                ?: prefs.remove(Keys.PRAYER_LOCATION_PROVINCE)
+        }
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[Keys.THEME_MODE] = mode.name }
     }
@@ -87,6 +101,9 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         val ARABIC_FONT_SCALE = floatPreferencesKey("arabic_font_scale")
         val KHATAM_START_EPOCH_DAY = longPreferencesKey("khatam_start_epoch_day")
         val WEEKLY_PAGE_TARGET = intPreferencesKey("weekly_page_target")
+        val PRAYER_LOCATION_ID = stringPreferencesKey("prayer_location_id")
+        val PRAYER_LOCATION_NAME = stringPreferencesKey("prayer_location_name")
+        val PRAYER_LOCATION_PROVINCE = stringPreferencesKey("prayer_location_province")
     }
 }
 

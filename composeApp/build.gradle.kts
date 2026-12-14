@@ -20,8 +20,10 @@ kotlin {
             implementation(projects.core.datastore)
             implementation(projects.core.platform)
             implementation(projects.core.quran)
+            implementation(projects.core.prayer)
             implementation(projects.feature.home)
             implementation(projects.feature.quran)
+            implementation(projects.feature.prayer)
 
             implementation(libs.androidx.navigation.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)

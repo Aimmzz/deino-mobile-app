@@ -5,11 +5,13 @@ import com.deino.core.database.di.databaseModule
 import com.deino.core.datastore.di.dataStoreModule
 import com.deino.core.network.di.networkModule
 import com.deino.core.platform.di.platformModule
+import com.deino.core.prayer.di.prayerModule
 import com.deino.core.quran.di.quranModule
 import com.deino.app.AppViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import com.deino.feature.home.di.homeModule
+import com.deino.feature.prayer.di.prayerFeatureModule
 import com.deino.feature.quran.di.quranFeatureModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
@@ -22,8 +24,10 @@ val appModules = listOf(
     dataStoreModule,
     platformModule,
     quranModule,
+    prayerModule,
     homeModule,
     quranFeatureModule,
+    prayerFeatureModule,
     module { viewModelOf(::AppViewModel) },
 )
 

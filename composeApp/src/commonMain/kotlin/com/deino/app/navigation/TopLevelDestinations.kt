@@ -27,12 +27,10 @@ import com.deino.core.designsystem.component.DeinoMascot
 import com.deino.core.designsystem.component.MascotPose
 import com.deino.core.designsystem.icon.DeinoIcons
 import com.deino.feature.home.navigation.HomeDestination
+import com.deino.feature.prayer.navigation.PrayerDestination
 import com.deino.feature.quran.navigation.TilawahDestination
 import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass
-
-@Serializable
-data object SholatDestination
 
 @Serializable
 data object TargetDestination
@@ -43,7 +41,7 @@ data object ProfileDestination
 /** Lima tab navigasi bawah (Figma komponen "Bottom Nav"). */
 enum class TopLevelDestination(val label: String, val icon: ImageVector, val route: Any, val routeClass: KClass<*>) {
     Home("Beranda", DeinoIcons.Home, HomeDestination, HomeDestination::class),
-    Sholat("Sholat", DeinoIcons.Sholat, SholatDestination, SholatDestination::class),
+    Sholat("Sholat", DeinoIcons.Sholat, PrayerDestination, PrayerDestination::class),
     Quran("Quran", DeinoIcons.Quran, TilawahDestination, TilawahDestination::class),
     Target("Target", DeinoIcons.Target, TargetDestination, TargetDestination::class),
     Profile("Profil", DeinoIcons.Profile, ProfileDestination, ProfileDestination::class),

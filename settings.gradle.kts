@@ -42,7 +42,9 @@ include(":core:database")
 include(":core:datastore")
 include(":core:platform")
 include(":core:quran")
+include(":core:prayer")
 
 // Fitur
 include(":feature:home")
 include(":feature:quran")
+include(":feature:prayer")

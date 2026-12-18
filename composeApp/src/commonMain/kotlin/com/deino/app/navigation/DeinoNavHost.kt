@@ -25,7 +25,12 @@ import com.deino.feature.learn.navigation.LearnTopicDestination
 import com.deino.feature.learn.navigation.LessonDestination
 import com.deino.feature.learn.navigation.learnScreens
 import com.deino.feature.home.navigation.homeScreen
+import com.deino.feature.onboarding.navigation.OnboardingDestination
+import com.deino.feature.onboarding.navigation.TilawahQuizDestination
+import com.deino.feature.onboarding.navigation.onboardingScreens
+import com.deino.feature.prayer.navigation.OnboardingLocationDestination
 import com.deino.feature.prayer.navigation.PrayerLocationDestination
+import com.deino.feature.prayer.navigation.onboardingLocationScreen
 import com.deino.feature.qibla.navigation.QiblaDestination
 import com.deino.feature.qibla.navigation.qiblaScreen
 import com.deino.feature.prayer.navigation.prayerLocationScreen
@@ -76,6 +81,18 @@ private fun DeinoNavGraph(navController: NavHostController, startDestination: An
             onChangeLocation = { navController.navigate(PrayerLocationDestination) { launchSingleTop = true } },
         )
         prayerLocationScreen(onBack = navController::popBackStack, onSaved = navController::popBackStack)
+        onboardingScreens(
+            onStart = { navController.navigate(OnboardingLocationDestination) { launchSingleTop = true } },
+            onBack = { navController.popBackStack() },
+            onFinished = {
+                // Unduhan Al-Qur'an tetap berjalan di latar; progresnya terlihat di Beranda.
+                navController.navigate(HomeDestination) { popUpTo<OnboardingDestination> { inclusive = true } }
+            },
+        )
+        onboardingLocationScreen(
+            onBack = { navController.popBackStack() },
+            onSaved = { navController.navigate(TilawahQuizDestination) { launchSingleTop = true } },
+        )
         targetScreen()
         profileScreen(
             onOpenLocation = { navController.navigate(PrayerLocationDestination) { launchSingleTop = true } },
@@ -84,6 +101,7 @@ private fun DeinoNavGraph(navController: NavHostController, startDestination: An
             onOpenQuranDownload = { navController.navigate(QuranDownloadDestination) { launchSingleTop = true } },
             onOpenQuran = { navController.navigate(SurahListDestination) { launchSingleTop = true } },
             onContinueReading = navController::openReader,
+            onChooseLocation = { navController.navigate(PrayerLocationDestination) { launchSingleTop = true } },
             onOpenDoa = { navController.navigate(DoaListDestination) { launchSingleTop = true } },
             onOpenQibla = { navController.navigate(QiblaDestination) { launchSingleTop = true } },
             onOpenFasting = { navController.navigate(FastingDestination) { launchSingleTop = true } },

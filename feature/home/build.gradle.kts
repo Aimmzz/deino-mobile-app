@@ -6,6 +6,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.quran)
+            implementation(projects.core.prayer)
+            implementation(projects.core.target)
         }
     }
 }

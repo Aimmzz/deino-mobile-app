@@ -32,6 +32,7 @@ class PrayerReminderSync internal constructor(
         val location = repository.location.first()
         val enabled = repository.reminders.first()
         val tilawahMinute = settings.tilawahReminderMinute.first()
+        val adzan = settings.adzanSound.first()
         val now = clock.now().toLocalDateTime(TimeZone.currentSystemDefault())
         val days = (0 until DAYS_AHEAD).map { LocalDate.fromEpochDays(now.date.toEpochDays() + it) }
         val prayerReminders = if (location != null && enabled.isNotEmpty()) {
@@ -39,7 +40,7 @@ class PrayerReminderSync internal constructor(
             repository.ensureSchedule(location.id, days.first())
             repository.ensureSchedule(location.id, days.last())
             val schedules = days.mapNotNull { repository.schedule(location.id, it).first() }
-            upcomingReminders(now, schedules, enabled, location.name).map { it.toReminder() }
+            upcomingReminders(now, schedules, enabled, location.name).map { it.toReminder(adzan) }
         } else {
             emptyList()
         }
@@ -51,8 +52,13 @@ class PrayerReminderSync internal constructor(
 
     /** Sinkronkan setiap kali lokasi atau pilihan pengingat berubah. Berjalan selama coroutine pemanggil hidup. */
     suspend fun syncOnChanges() {
-        combine(repository.location, repository.reminders, settings.tilawahReminderMinute) { location, reminders, tilawah ->
-            Triple(location, reminders, tilawah)
+        combine(
+            repository.location,
+            repository.reminders,
+            settings.tilawahReminderMinute,
+            settings.adzanSound,
+        ) { location, reminders, tilawah, adzan ->
+            listOf(location, reminders, tilawah, adzan)
         }
             .distinctUntilChanged()
             .collect { sync() }

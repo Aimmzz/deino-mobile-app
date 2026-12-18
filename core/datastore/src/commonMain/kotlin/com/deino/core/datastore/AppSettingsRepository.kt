@@ -105,6 +105,13 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /** Putar suara adzan saat pengingat sholat berbunyi (Android). Bawaan: nyala. */
+    val adzanSound: Flow<Boolean> = dataStore.data.map { it[Keys.ADZAN_SOUND] ?: true }
+
+    suspend fun setAdzanSound(enabled: Boolean) {
+        dataStore.edit { it[Keys.ADZAN_SOUND] = enabled }
+    }
+
     /** Koordinat terakhir yang diketahui (untuk arah kiblat), [latitude, longitude]; null bila belum ada. */
     val lastCoordinates: Flow<Pair<Double, Double>?> = dataStore.data.map { prefs ->
         val lat = prefs[Keys.LAST_LATITUDE] ?: return@map null
@@ -121,6 +128,13 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
             it[Keys.LAST_LONGITUDE] = longitude
             it[Keys.LAST_COORDINATES_SOURCE] = source
         }
+    }
+
+    /** Pengguna sudah melewati onboarding (sambutan, lokasi, kuis tilawah). */
+    val onboardingDone: Flow<Boolean> = dataStore.data.map { it[Keys.ONBOARDING_DONE] ?: false }
+
+    suspend fun setOnboardingDone() {
+        dataStore.edit { it[Keys.ONBOARDING_DONE] = true }
     }
 
     /** Id pelajaran edukasi yang sudah selesai dibaca. */
@@ -143,7 +157,7 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
     }
 
     /**
-     * Hapus data pribadi: nama, lokasi, pengingat, posisi baca, dan target tilawah.
+     * Hapus data pribadi: nama, lokasi, pengingat, posisi baca, dan target tilawah. Onboarding tampil lagi.
      * Tema, mode baca, ukuran huruf, dan status unduhan Al-Qur'an tetap.
      */
     suspend fun clearUserData() {
@@ -152,6 +166,7 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
                 Keys.LAST_READ_SURAH, Keys.LAST_READ_AYAH, Keys.LAST_READ_AT, Keys.KHATAM_START_EPOCH_DAY,
                 Keys.WEEKLY_PAGE_TARGET, Keys.PRAYER_LOCATION_ID, Keys.PRAYER_LOCATION_NAME, Keys.PRAYER_LOCATION_PROVINCE,
                 Keys.PRAYER_REMINDERS, Keys.TILAWAH_REMINDER_MINUTE, Keys.USER_NAME, Keys.LAST_LATITUDE, Keys.LAST_LONGITUDE, Keys.LAST_COORDINATES_SOURCE, Keys.COMPLETED_LESSONS,
+                Keys.ONBOARDING_DONE,
             ).forEach { prefs.remove(it) }
         }
     }
@@ -175,11 +190,13 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         val PRAYER_LOCATION_PROVINCE = stringPreferencesKey("prayer_location_province")
         val PRAYER_REMINDERS = stringSetPreferencesKey("prayer_reminders")
         val TILAWAH_REMINDER_MINUTE = intPreferencesKey("tilawah_reminder_minute")
+        val ADZAN_SOUND = booleanPreferencesKey("adzan_sound")
         val USER_NAME = stringPreferencesKey("user_name")
         val LAST_LATITUDE = doublePreferencesKey("last_latitude")
         val LAST_LONGITUDE = doublePreferencesKey("last_longitude")
         val LAST_COORDINATES_SOURCE = stringPreferencesKey("last_coordinates_source")
         val COMPLETED_LESSONS = stringSetPreferencesKey("completed_lessons")
+        val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
     }
 }
 

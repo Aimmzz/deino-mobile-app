@@ -6,6 +6,8 @@ import com.deino.core.prayer.domain.Prayer
 import com.deino.core.prayer.domain.bestMatch
 import com.deino.core.prayer.domain.searchKeywords
 import com.deino.core.prayer.domain.toAreaName
+import com.deino.core.prayer.reminder.ReminderSound
+import com.deino.core.prayer.reminder.toReminder
 import com.deino.core.prayer.reminder.upcomingReminders
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -56,6 +58,25 @@ class PrayerReminderTest {
             ),
             reminders.map { it.prayer to it.at },
         )
+    }
+}
+
+class AdzanSoundTest {
+    private fun reminder(prayer: Prayer) = com.deino.core.prayer.reminder.PrayerReminder(
+        prayer,
+        LocalDateTime(LocalDate(2026, 12, 18), LocalTime(4, 0)),
+        "Kota Kediri",
+    )
+
+    @Test
+    fun subuhGetsItsOwnAdzanAndOthersTheRegularOne() {
+        assertEquals(ReminderSound.AdzanSubuh, reminder(Prayer.Subuh).toReminder(adzan = true).sound)
+        assertEquals(ReminderSound.Adzan, reminder(Prayer.Maghrib).toReminder(adzan = true).sound)
+    }
+
+    @Test
+    fun adzanOffFallsBackToTheDefaultSound() {
+        assertEquals(ReminderSound.Default, reminder(Prayer.Subuh).toReminder(adzan = false).sound)
     }
 }
 

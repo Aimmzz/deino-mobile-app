@@ -5,7 +5,7 @@ plugins {
 
 kotlin {
     android {
-        // Ikon notifikasi pengingat sholat.
+        // Ikon notifikasi pengingat sholat dan audio adzan (res/raw, lihat AUDIO_CREDITS.md).
         androidResources { enable = true }
     }
     sourceSets {

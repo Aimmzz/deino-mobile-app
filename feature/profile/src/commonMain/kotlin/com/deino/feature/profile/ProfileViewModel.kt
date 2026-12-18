@@ -23,6 +23,8 @@ data class ProfileUiState(
     val weekXp: Int,
     val juzRead: Int,
     val prayerRemindersOn: Boolean,
+    /** Pengingat sholat memutar adzan (Android). */
+    val adzanOn: Boolean,
     /** Menit sejak tengah malam; null bila pengingat tilawah mati. */
     val tilawahMinute: Int?,
     val themeMode: ThemeMode,
@@ -38,11 +40,16 @@ class ProfileViewModel(
 
     private val notificationDenied = MutableStateFlow(false)
 
-    private data class Prefs(val name: String?, val tilawah: Int?, val theme: ThemeMode, val denied: Boolean)
+    private data class Prefs(val name: String?, val tilawah: Int?, val theme: ThemeMode, val denied: Boolean, val adzan: Boolean)
 
-    private val prefs = combine(settings.userName, settings.tilawahReminderMinute, settings.themeMode, notificationDenied) {
-            name, tilawah, theme, denied ->
-        Prefs(name, tilawah, theme, denied)
+    private val prefs = combine(
+        settings.userName,
+        settings.tilawahReminderMinute,
+        settings.themeMode,
+        notificationDenied,
+        settings.adzanSound,
+    ) { name, tilawah, theme, denied, adzan ->
+        Prefs(name, tilawah, theme, denied, adzan)
     }
 
     val state: StateFlow<ProfileUiState?> = combine(
@@ -59,6 +66,7 @@ class ProfileViewModel(
             weekXp = summary.weekXp,
             juzRead = summary.khatamJuzDone,
             prayerRemindersOn = reminders.isNotEmpty(),
+            adzanOn = prefs.adzan,
             tilawahMinute = prefs.tilawah,
             themeMode = prefs.theme,
             notificationDenied = prefs.denied,
@@ -74,6 +82,10 @@ class ProfileViewModel(
         notificationDenied.value = enabled && !permitted
         if (enabled && !permitted) return
         viewModelScope.launch { prayers.setAllReminders(enabled) }
+    }
+
+    fun setAdzanSound(enabled: Boolean) {
+        viewModelScope.launch { settings.setAdzanSound(enabled) }
     }
 
     fun setTilawahReminder(minute: Int?, permitted: Boolean = true) {

@@ -7,6 +7,7 @@ import com.deino.core.datastore.AppSettingsRepository
 import com.deino.core.datastore.ThemeMode
 import com.deino.core.quran.domain.QuranDownloadRepository
 import com.deino.feature.home.navigation.HomeDestination
+import com.deino.feature.onboarding.navigation.OnboardingDestination
 import com.deino.feature.quran.navigation.QuranDownloadDestination
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,7 +38,11 @@ class AppViewModel(
         viewModelScope.launch { reminderSync.syncOnChanges() }
         viewModelScope.launch {
             val skipDownloadScreen = settings.quranDownloadDismissed.first() || quranDownload.isCompleteNow()
-            _startDestination.value = if (skipDownloadScreen) HomeDestination else QuranDownloadDestination
+            _startDestination.value = when {
+                !settings.onboardingDone.first() -> OnboardingDestination
+                skipDownloadScreen -> HomeDestination
+                else -> QuranDownloadDestination
+            }
         }
     }
 }

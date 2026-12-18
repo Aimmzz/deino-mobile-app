@@ -11,16 +11,30 @@ data class PrayerReminder(val prayer: Prayer, val at: LocalDateTime, val locatio
  * Satu notifikasi terjadwal. [slot] memisahkan jenis pengingat: 0 sampai 4 untuk sholat (urutan [Prayer]),
  * [TILAWAH_SLOT] untuk pengingat tilawah harian.
  */
-data class Reminder(val slot: Int, val title: String, val body: String, val at: LocalDateTime)
+data class Reminder(
+    val slot: Int,
+    val title: String,
+    val body: String,
+    val at: LocalDateTime,
+    val sound: ReminderSound = ReminderSound.Default,
+)
+
+/** Suara pengingat. Adzan Subuh dibedakan karena ada lafaz "ash-shalatu khairum minan naum". */
+enum class ReminderSound { Default, Adzan, AdzanSubuh }
 
 const val TILAWAH_SLOT = 5
 const val REMINDER_SLOTS = 6
 
-internal fun PrayerReminder.toReminder(): Reminder = Reminder(
+internal fun PrayerReminder.toReminder(adzan: Boolean): Reminder = Reminder(
     slot = prayer.ordinal,
     title = "Waktunya sholat ${prayer.label}",
     body = "${at.hour.toString().padStart(2, '0')}:${at.minute.toString().padStart(2, '0')} · $locationName",
     at = at,
+    sound = when {
+        !adzan -> ReminderSound.Default
+        prayer == Prayer.Subuh -> ReminderSound.AdzanSubuh
+        else -> ReminderSound.Adzan
+    },
 )
 
 /** Penjadwal notifikasi milik platform (AlarmManager di Android, UNUserNotificationCenter di iOS). */

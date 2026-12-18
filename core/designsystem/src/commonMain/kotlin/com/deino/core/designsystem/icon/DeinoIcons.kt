@@ -150,6 +150,15 @@ object DeinoIcons {
 
     val BellOff: ImageVector by lazy { strokeIcon("BellOff", BELL, "M10 21H14", "M3 3L21 21") }
 
+    val Speaker: ImageVector by lazy {
+        strokeIcon(
+            "Speaker",
+            "M11 5L6 9H3V15H6L11 19V5Z",
+            "M15.5 8.5C16.44 9.44 16.96 10.7 16.96 12C16.96 13.3 16.44 14.56 15.5 15.5",
+            "M18.5 5.5C20.22 7.22 21.2 9.56 21.2 12C21.2 14.44 20.22 16.78 18.5 18.5",
+        )
+    }
+
     val Locate: ImageVector by lazy {
         strokeIcon(
             "Locate",

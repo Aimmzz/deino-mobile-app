@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warna latar sama dengan surface Compose agar tidak berkedip saat dibuka. Android 12+ memakai
+         latar ini dan ikon aplikasi untuk splash screen. -->
+    <style name="Theme.Deino" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/deino_window</item>
+    </style>
+</resources>

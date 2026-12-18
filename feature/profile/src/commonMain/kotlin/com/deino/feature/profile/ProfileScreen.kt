@@ -73,6 +73,7 @@ fun ProfileRoute(onOpenLocation: () -> Unit, viewModel: ProfileViewModel = koinV
         state = current,
         onEditName = { dialog = ProfileDialog.Name },
         onTogglePrayerReminders = { on -> if (on) requestForPrayers() else viewModel.setPrayerReminders(false) },
+        onToggleAdzan = viewModel::setAdzanSound,
         onTilawah = { dialog = ProfileDialog.Tilawah },
         onLocation = onOpenLocation,
         onTheme = { dialog = ProfileDialog.Theme },
@@ -125,6 +126,7 @@ internal fun ProfileScreen(
     state: ProfileUiState,
     onEditName: () -> Unit,
     onTogglePrayerReminders: (Boolean) -> Unit,
+    onToggleAdzan: (Boolean) -> Unit,
     onTilawah: () -> Unit,
     onLocation: () -> Unit,
     onTheme: () -> Unit,
@@ -188,6 +190,12 @@ internal fun ProfileScreen(
             SettingRow(DeinoIcons.Bell, "Pengingat sholat", onClick = { onTogglePrayerReminders(!state.prayerRemindersOn) }) {
                 Switch(checked = state.prayerRemindersOn, onCheckedChange = onTogglePrayerReminders)
             }
+            if (state.prayerRemindersOn) {
+                Divider()
+                SettingRow(DeinoIcons.Speaker, "Suara adzan", onClick = { onToggleAdzan(!state.adzanOn) }) {
+                    Switch(checked = state.adzanOn, onCheckedChange = onToggleAdzan)
+                }
+            }
             Divider()
             SettingRow(DeinoIcons.Clock, "Pengingat tilawah", onClick = onTilawah) {
                 ValueWithChevron(state.tilawahMinute?.let(::formatMinute) ?: "Mati")
@@ -220,6 +228,12 @@ internal fun ProfileScreen(
         }
         Text(
             "Semua catatan ibadah tersimpan di HP ini saja.",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
+        // Wajib menurut lisensi CC BY 4.0 audio adzan (lihat core/prayer/AUDIO_CREDITS.md).
+        Text(
+            "Suara adzan: rekaman Ahmed Khalaf, lisensi CC BY 4.0.",
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )

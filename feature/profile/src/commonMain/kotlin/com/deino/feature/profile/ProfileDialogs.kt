@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.deino.core.datastore.AdzanMode
 import com.deino.core.datastore.ThemeMode
 import com.deino.core.designsystem.component.DeinoButton
 import com.deino.core.designsystem.component.DeinoButtonStyle
@@ -86,6 +87,41 @@ internal fun TilawahDialog(minute: Int?, onSave: (Int?) -> Unit, onDismiss: () -
             }
         },
     )
+}
+
+@Composable
+internal fun AdzanDialog(current: AdzanMode, onSelect: (AdzanMode) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Suara adzan") },
+        text = {
+            Column {
+                AdzanMode.entries.forEach { mode ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onSelect(mode) }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = mode == current, onClick = { onSelect(mode) })
+                        Column {
+                            Text(mode.label(), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                mode.hint(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Tutup") } },
+    )
+}
+
+private fun AdzanMode.hint(): String = when (this) {
+    AdzanMode.FULL -> "Adzan lengkap, sekitar 2 menit"
+    AdzanMode.TAKBIR -> "Allahu Akbar 2x, sekitar 10 detik"
+    AdzanMode.OFF -> "Bunyi notifikasi biasa"
 }
 
 @Composable

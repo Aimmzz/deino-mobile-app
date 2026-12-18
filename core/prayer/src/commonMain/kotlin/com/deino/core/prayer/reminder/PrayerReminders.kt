@@ -1,5 +1,6 @@
 package com.deino.core.prayer.reminder
 
+import com.deino.core.datastore.AdzanMode
 import com.deino.core.prayer.domain.DaySchedule
 import com.deino.core.prayer.domain.Prayer
 import kotlinx.datetime.LocalDateTime
@@ -19,21 +20,24 @@ data class Reminder(
     val sound: ReminderSound = ReminderSound.Default,
 )
 
-/** Suara pengingat. Adzan Subuh dibedakan karena ada lafaz "ash-shalatu khairum minan naum". */
-enum class ReminderSound { Default, Adzan, AdzanSubuh }
+/**
+ * Suara pengingat. Adzan Subuh dibedakan karena ada lafaz "ash-shalatu khairum minan naum".
+ * [Takbir] hanya takbir pembuka (Allahu Akbar 2x), sama untuk semua sholat.
+ */
+enum class ReminderSound { Default, Adzan, AdzanSubuh, Takbir }
 
 const val TILAWAH_SLOT = 5
 const val REMINDER_SLOTS = 6
 
-internal fun PrayerReminder.toReminder(adzan: Boolean): Reminder = Reminder(
+internal fun PrayerReminder.toReminder(adzan: AdzanMode): Reminder = Reminder(
     slot = prayer.ordinal,
     title = "Waktunya sholat ${prayer.label}",
     body = "${at.hour.toString().padStart(2, '0')}:${at.minute.toString().padStart(2, '0')} · $locationName",
     at = at,
-    sound = when {
-        !adzan -> ReminderSound.Default
-        prayer == Prayer.Subuh -> ReminderSound.AdzanSubuh
-        else -> ReminderSound.Adzan
+    sound = when (adzan) {
+        AdzanMode.OFF -> ReminderSound.Default
+        AdzanMode.TAKBIR -> ReminderSound.Takbir
+        AdzanMode.FULL -> if (prayer == Prayer.Subuh) ReminderSound.AdzanSubuh else ReminderSound.Adzan
     },
 )
 

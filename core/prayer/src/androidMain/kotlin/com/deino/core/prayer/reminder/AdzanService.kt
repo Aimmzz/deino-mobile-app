@@ -72,6 +72,7 @@ class AdzanService : Service() {
         val raw = when (sound) {
             ReminderSound.Adzan -> R.raw.adzan
             ReminderSound.AdzanSubuh -> R.raw.adzan_subuh
+            ReminderSound.Takbir -> R.raw.adzan_takbir
             ReminderSound.Default, null -> null
         }
         if (raw == null || !play(raw)) finish()

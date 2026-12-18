@@ -105,11 +105,13 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    /** Putar suara adzan saat pengingat sholat berbunyi (Android). Bawaan: nyala. */
-    val adzanSound: Flow<Boolean> = dataStore.data.map { it[Keys.ADZAN_SOUND] ?: true }
+    /** Suara adzan saat pengingat sholat berbunyi (Android). Bawaan: adzan lengkap. */
+    val adzanMode: Flow<AdzanMode> = dataStore.data.map { prefs ->
+        prefs[Keys.ADZAN_MODE]?.let { runCatching { AdzanMode.valueOf(it) }.getOrNull() } ?: AdzanMode.FULL
+    }
 
-    suspend fun setAdzanSound(enabled: Boolean) {
-        dataStore.edit { it[Keys.ADZAN_SOUND] = enabled }
+    suspend fun setAdzanMode(mode: AdzanMode) {
+        dataStore.edit { it[Keys.ADZAN_MODE] = mode.name }
     }
 
     /** Koordinat terakhir yang diketahui (untuk arah kiblat), [latitude, longitude]; null bila belum ada. */
@@ -190,7 +192,7 @@ class AppSettingsRepository(private val dataStore: DataStore<Preferences>) {
         val PRAYER_LOCATION_PROVINCE = stringPreferencesKey("prayer_location_province")
         val PRAYER_REMINDERS = stringSetPreferencesKey("prayer_reminders")
         val TILAWAH_REMINDER_MINUTE = intPreferencesKey("tilawah_reminder_minute")
-        val ADZAN_SOUND = booleanPreferencesKey("adzan_sound")
+        val ADZAN_MODE = stringPreferencesKey("adzan_mode")
         val USER_NAME = stringPreferencesKey("user_name")
         val LAST_LATITUDE = doublePreferencesKey("last_latitude")
         val LAST_LONGITUDE = doublePreferencesKey("last_longitude")

@@ -32,7 +32,7 @@ class PrayerReminderSync internal constructor(
         val location = repository.location.first()
         val enabled = repository.reminders.first()
         val tilawahMinute = settings.tilawahReminderMinute.first()
-        val adzan = settings.adzanSound.first()
+        val adzan = settings.adzanMode.first()
         val now = clock.now().toLocalDateTime(TimeZone.currentSystemDefault())
         val days = (0 until DAYS_AHEAD).map { LocalDate.fromEpochDays(now.date.toEpochDays() + it) }
         val prayerReminders = if (location != null && enabled.isNotEmpty()) {
@@ -56,7 +56,7 @@ class PrayerReminderSync internal constructor(
             repository.location,
             repository.reminders,
             settings.tilawahReminderMinute,
-            settings.adzanSound,
+            settings.adzanMode,
         ) { location, reminders, tilawah, adzan ->
             listOf(location, reminders, tilawah, adzan)
         }

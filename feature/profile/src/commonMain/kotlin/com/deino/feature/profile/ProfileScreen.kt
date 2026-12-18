@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.deino.core.datastore.AdzanMode
 import com.deino.core.datastore.ThemeMode
 import com.deino.core.designsystem.component.DeinoMascot
 import com.deino.core.designsystem.component.MascotPose
@@ -50,6 +51,7 @@ private sealed interface ProfileDialog {
     data object Name : ProfileDialog
     data object Tilawah : ProfileDialog
     data object Theme : ProfileDialog
+    data object Adzan : ProfileDialog
     data object DeleteData : ProfileDialog
 }
 
@@ -73,7 +75,7 @@ fun ProfileRoute(onOpenLocation: () -> Unit, viewModel: ProfileViewModel = koinV
         state = current,
         onEditName = { dialog = ProfileDialog.Name },
         onTogglePrayerReminders = { on -> if (on) requestForPrayers() else viewModel.setPrayerReminders(false) },
-        onToggleAdzan = viewModel::setAdzanSound,
+        onAdzan = { dialog = ProfileDialog.Adzan },
         onTilawah = { dialog = ProfileDialog.Tilawah },
         onLocation = onOpenLocation,
         onTheme = { dialog = ProfileDialog.Theme },
@@ -109,6 +111,14 @@ fun ProfileRoute(onOpenLocation: () -> Unit, viewModel: ProfileViewModel = koinV
             },
             onDismiss = { dialog = null },
         )
+        ProfileDialog.Adzan -> AdzanDialog(
+            current = current.adzanMode,
+            onSelect = {
+                viewModel.setAdzanMode(it)
+                dialog = null
+            },
+            onDismiss = { dialog = null },
+        )
         ProfileDialog.DeleteData -> DeleteDataDialog(
             streakDays = current.streakDays,
             onConfirm = {
@@ -126,7 +136,7 @@ internal fun ProfileScreen(
     state: ProfileUiState,
     onEditName: () -> Unit,
     onTogglePrayerReminders: (Boolean) -> Unit,
-    onToggleAdzan: (Boolean) -> Unit,
+    onAdzan: () -> Unit,
     onTilawah: () -> Unit,
     onLocation: () -> Unit,
     onTheme: () -> Unit,
@@ -192,8 +202,8 @@ internal fun ProfileScreen(
             }
             if (state.prayerRemindersOn) {
                 Divider()
-                SettingRow(DeinoIcons.Speaker, "Suara adzan", onClick = { onToggleAdzan(!state.adzanOn) }) {
-                    Switch(checked = state.adzanOn, onCheckedChange = onToggleAdzan)
+                SettingRow(DeinoIcons.Speaker, "Suara adzan", onClick = onAdzan) {
+                    ValueWithChevron(state.adzanMode.label())
                 }
             }
             Divider()
@@ -319,6 +329,12 @@ private fun ValueWithChevron(value: String) {
         Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         Icon(DeinoIcons.ArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
     }
+}
+
+internal fun AdzanMode.label(): String = when (this) {
+    AdzanMode.FULL -> "Adzan penuh"
+    AdzanMode.TAKBIR -> "Takbir saja"
+    AdzanMode.OFF -> "Mati"
 }
 
 internal fun ThemeMode.label(): String = when (this) {

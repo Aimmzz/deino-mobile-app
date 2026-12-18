@@ -2,6 +2,7 @@ package com.deino.feature.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.deino.core.datastore.AdzanMode
 import com.deino.core.datastore.AppSettingsRepository
 import com.deino.core.datastore.ThemeMode
 import com.deino.core.prayer.domain.PrayerRepository
@@ -23,8 +24,8 @@ data class ProfileUiState(
     val weekXp: Int,
     val juzRead: Int,
     val prayerRemindersOn: Boolean,
-    /** Pengingat sholat memutar adzan (Android). */
-    val adzanOn: Boolean,
+    /** Suara adzan pengingat sholat (Android). */
+    val adzanMode: AdzanMode,
     /** Menit sejak tengah malam; null bila pengingat tilawah mati. */
     val tilawahMinute: Int?,
     val themeMode: ThemeMode,
@@ -40,14 +41,14 @@ class ProfileViewModel(
 
     private val notificationDenied = MutableStateFlow(false)
 
-    private data class Prefs(val name: String?, val tilawah: Int?, val theme: ThemeMode, val denied: Boolean, val adzan: Boolean)
+    private data class Prefs(val name: String?, val tilawah: Int?, val theme: ThemeMode, val denied: Boolean, val adzan: AdzanMode)
 
     private val prefs = combine(
         settings.userName,
         settings.tilawahReminderMinute,
         settings.themeMode,
         notificationDenied,
-        settings.adzanSound,
+        settings.adzanMode,
     ) { name, tilawah, theme, denied, adzan ->
         Prefs(name, tilawah, theme, denied, adzan)
     }
@@ -66,7 +67,7 @@ class ProfileViewModel(
             weekXp = summary.weekXp,
             juzRead = summary.khatamJuzDone,
             prayerRemindersOn = reminders.isNotEmpty(),
-            adzanOn = prefs.adzan,
+            adzanMode = prefs.adzan,
             tilawahMinute = prefs.tilawah,
             themeMode = prefs.theme,
             notificationDenied = prefs.denied,
@@ -84,8 +85,8 @@ class ProfileViewModel(
         viewModelScope.launch { prayers.setAllReminders(enabled) }
     }
 
-    fun setAdzanSound(enabled: Boolean) {
-        viewModelScope.launch { settings.setAdzanSound(enabled) }
+    fun setAdzanMode(mode: AdzanMode) {
+        viewModelScope.launch { settings.setAdzanMode(mode) }
     }
 
     fun setTilawahReminder(minute: Int?, permitted: Boolean = true) {

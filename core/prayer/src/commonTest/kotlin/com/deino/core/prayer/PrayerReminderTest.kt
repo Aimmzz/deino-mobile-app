@@ -1,5 +1,6 @@
 package com.deino.core.prayer
 
+import com.deino.core.datastore.AdzanMode
 import com.deino.core.datastore.PrayerLocation
 import com.deino.core.prayer.domain.DaySchedule
 import com.deino.core.prayer.domain.Prayer
@@ -70,13 +71,19 @@ class AdzanSoundTest {
 
     @Test
     fun subuhGetsItsOwnAdzanAndOthersTheRegularOne() {
-        assertEquals(ReminderSound.AdzanSubuh, reminder(Prayer.Subuh).toReminder(adzan = true).sound)
-        assertEquals(ReminderSound.Adzan, reminder(Prayer.Maghrib).toReminder(adzan = true).sound)
+        assertEquals(ReminderSound.AdzanSubuh, reminder(Prayer.Subuh).toReminder(AdzanMode.FULL).sound)
+        assertEquals(ReminderSound.Adzan, reminder(Prayer.Maghrib).toReminder(AdzanMode.FULL).sound)
+    }
+
+    @Test
+    fun takbirModeUsesTheShortClipForEveryPrayer() {
+        assertEquals(ReminderSound.Takbir, reminder(Prayer.Subuh).toReminder(AdzanMode.TAKBIR).sound)
+        assertEquals(ReminderSound.Takbir, reminder(Prayer.Isya).toReminder(AdzanMode.TAKBIR).sound)
     }
 
     @Test
     fun adzanOffFallsBackToTheDefaultSound() {
-        assertEquals(ReminderSound.Default, reminder(Prayer.Subuh).toReminder(adzan = false).sound)
+        assertEquals(ReminderSound.Default, reminder(Prayer.Subuh).toReminder(AdzanMode.OFF).sound)
     }
 }
 
